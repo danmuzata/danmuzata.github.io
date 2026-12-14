@@ -9,8 +9,14 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.sidebar,.topbar,.site-footer,.copy,.hero-actions,.search-dialog,.command-filters,.command-search{display:none!important}.site-body{margin:0}.content{padding:0}body{background:white}.terminal{color:black;background:white}.terminal-bar{color:black}.codebox pre{white-space:pre-wrap}.journey-card{break-inside:avoid}.builder-layout{display:block}.builder-output{position:static}}
 
-/* Brand lockup: "ESBLab" wordmark and the full "High-Performance Computing (HPC)
-   Guide" title need more room than the old "esb." / "HPC Field Guide" pair. */
-.brand{align-items:flex-start}
-.brand-mark{width:auto;min-width:43px;padding:0 7px;height:38px;font-size:12px;letter-spacing:.2px}
-.brand strong{font-size:12.5px;letter-spacing:-.1px;line-height:1.35;margin-bottom:2px}
+/* Keep "High-Performance Computing." on one line in the hero. At the inherited
+   66px it is wider than the text column and wrapped after "High-Performance".
+   The size is derived from that column's real width -- content caps at 1280px,
+   less the 248px sidebar and 48px gutters, split 1.5fr of 2.5fr -- so the line
+   fits at every width above the breakpoint. Below 1151px the existing
+   responsive sizes apply and it wraps normally, which is correct on a phone. */
+@media (min-width:1151px){
+  .hero{grid-template-columns:1.5fr 1fr}
+  .hero h1{font-size:min(calc((100vw - 368px) * .039), 48px)}
+  .hero h1 .hero-line{white-space:nowrap}
+}

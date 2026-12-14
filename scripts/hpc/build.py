@@ -32,7 +32,7 @@ def add(slug, title, desc, body, group='Learn', keywords=''):
 
 add('index', 'Your lab. Your launchpad.', 'A practical compute guide to Sharanga, for the Evolutionary Systems Biophysics Lab.', '''
 <section class="hero">
-  <div><p class="eyebrow">ESB Lab / Compute guide</p><h1>High-Performance Computing.<br>Meet <em>big compute.</em></h1>
+  <div><p class="eyebrow">ESB Lab / Compute guide</p><h1><span class="hero-line">High-Performance Computing.</span><br>Meet <em>big compute.</em></h1>
   <p class="lead">From your first login to your next simulation.<br>A practical guide to Sharanga for the<br>Evolutionary Systems Biophysics Lab.</p>
   <div class="hero-actions"><a class="button" href="start.html">Run your first job <span aria-hidden="true">↗</span></a><a class="button secondary" href="jobs.html">Build a job script <span aria-hidden="true">→</span></a></div>
   <p class="hero-meta">BITS PILANI, HYDERABAD CAMPUS · CHOWDHURY LAB</p></div>
@@ -207,7 +207,7 @@ for page in PAGES:
     html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18333c"><meta name="description" content="{escape(page['desc'],quote=True)}"><title>{page['title']} · ESB Lab HPC Compute Guide</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><script src="assets/search-data.js" defer></script><script src="assets/app.js" defer></script></head>
 <body data-page="{slug}"><a class="skip" href="#main">Skip to content</a>
-<aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-mark">ESBLab</span><span><strong>High-Performance Computing (HPC) Guide</strong><small>Chowdhury Lab</small></span></a><nav aria-label="Main navigation">{nav}</nav><div class="sidebar-bottom"><span class="cluster-mark"></span>SHARANGA / BITS HYDERABAD<a href="{OFFICIAL}" target="_blank" rel="noopener">Official HPC documentation ↗</a><a href="{HOME}">← Back to Resources</a></div></aside>
+<aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-mark">ESB</span><span><strong>HPC Guide</strong><small>Chowdhury Lab</small></span></a><nav aria-label="Main navigation">{nav}</nav><div class="sidebar-bottom"><span class="cluster-mark"></span>SHARANGA / BITS HYDERABAD<a href="{OFFICIAL}" target="_blank" rel="noopener">Official HPC documentation ↗</a><a href="{HOME}">← Back to Resources</a></div></aside>
 <div class="site-body"><header class="topbar"><button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button><div class="breadcrumb">ESB Lab <b>/ {"Computing resources" if slug == "index" else next((n[2] for n in NAV if n[0] == slug), page['title'])}</b></div><div class="top-actions"><button class="search-trigger" type="button"><span>⌕ &nbsp; Search the guide</span><kbd>/</kbd></button><a href="https://sites.google.com/view/evosysbiophysics/home" target="_blank" rel="noopener">Lab website ↗</a></div></header>
 <main class="content" id="main" tabindex="-1">{header}<div class="{body_class}">{page['body']}</div>{pager}</main>
 <footer class="site-footer"><span>Evolutionary Systems Biophysics · Chowdhury Lab</span><span>A lab guide to Sharanga &nbsp; / &nbsp; <a href="about.html">Sources &amp; privacy</a> &nbsp; / &nbsp; <a href="{HOME}">danmuzata.github.io ↗</a></span></footer></div>
