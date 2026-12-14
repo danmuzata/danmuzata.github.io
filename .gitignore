@@ -21,6 +21,11 @@ assets/images/fel_contour_kde.png
 assets/images/fels.png
 assets/images/pfdhfr-structure.png
 
+# Camera originals for the Bio2K26 conference photos (multi-MB) — only the
+# resized copies in assets/images/presentations/ are published
+DSC_*.JPG
+_PMR*.jpg
+
 # Cloudflare Wrangler local cache (no secrets — those live in Cloudflare's
 # own secret store — but still a local build artifact, not site content)
 .wrangler/

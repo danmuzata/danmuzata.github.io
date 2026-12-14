@@ -1132,6 +1132,114 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 .award-item h3 { margin: 0; font-size: 0.98rem; font-family: var(--font-display); flex: 0 0 auto; min-width: 260px; }
 .award-item p { margin: 0; color: var(--ink-soft); font-size: 0.88rem; font-family: var(--font-mono); }
 
+/* ---------- featured talk (two-plate contact sheet) ---------- */
+
+.talk-feature {
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 26px 26px 22px;
+  margin-bottom: 38px;
+}
+
+.talk-award {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: var(--amber-wash);
+  border: 1px solid var(--amber-wash);
+  border-radius: 2px;
+  padding: 0.22rem 0.55rem;
+  margin-bottom: 0.75rem;
+}
+.talk-award::before { content: "\2605"; font-size: 0.74rem; line-height: 1; }
+
+.talk-feature h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.talk-meta {
+  margin: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: var(--ink-faint);
+}
+
+.talk-plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.talk-plate { margin: 0; }
+
+.talk-plate-frame {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--paper-sunken);
+  aspect-ratio: 3 / 2;
+  transition: border-color 0.3s ease;
+}
+
+.talk-plate-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.talk-plate-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: rgba(0, 32, 77, 0.78);
+  padding: 0.22rem 0.55rem;
+  transition: background 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.talk-plate:hover .talk-plate-frame,
+.talk-plate:focus-within .talk-plate-frame { border-color: var(--line-strong); }
+
+.talk-plate:hover .talk-plate-tag,
+.talk-plate:focus-within .talk-plate-tag {
+  background: var(--azure);
+  letter-spacing: 0.16em;
+}
+
+.talk-plate figcaption {
+  margin-top: 9px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* a lone trailing milestone card fills its row instead of leaving a gap */
+.highlights-grid .highlight-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+@media (max-width: 680px) {
+  .talk-feature { padding: 20px; }
+  .talk-plates { grid-template-columns: 1fr; }
+}
+
 .content-list { margin: 0.5rem 0 0; padding-left: 1.15rem; line-height: 1.75; }
 .content-list li { margin-bottom: 0.25rem; }
 
