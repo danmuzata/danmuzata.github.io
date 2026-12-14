@@ -9,15 +9,21 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.sidebar,.topbar,.site-footer,.copy,.hero-actions,.search-dialog,.command-filters,.command-search{display:none!important}.site-body{margin:0}.content{padding:0}body{background:white}.terminal{color:black;background:white}.terminal-bar{color:black}.codebox pre{white-space:pre-wrap}.journey-card{break-inside:avoid}.builder-layout{display:block}.builder-output{position:static}}
 
-/* Keep "High-Performance Computing." on one line in the hero. At the inherited
-   66px it is wider than the text column and wrapped after "High-Performance".
-   The text column now takes everything the 300px logo column does not, and the
-   size is derived from that width -- content caps at 1280px, less the 248px
-   sidebar, 48px gutters, 24px gap and the logo column -- so the line fits at
-   every width above the breakpoint while staying near the original 66px. Below
-   1151px the existing responsive sizes apply and it wraps, as a phone needs. */
+/* Homepage hero only. "High-Performance Computing." needs about 13px of width
+   per 1px of font-size, so at 66px it wants ~858px -- more than the 1280px
+   content box can give it without starving the logo beside it. Rather than
+   trading one against the other, the hero alone widens into the empty gutters
+   either side of that box, up to 1500px, and always stops 48px from the
+   site-body edge: exactly where .content's own padding sits, so nothing
+   overflows and no other page is affected. Both the headline and the logo
+   return to full size from about 1750px up. Below 1151px the hero is a single
+   column and the headline wraps, which is what a narrow screen needs. */
 @media (min-width:1151px){
-  .hero{grid-template-columns:minmax(0,1fr) 300px}
-  .hero h1{font-size:min(calc((min(1280px, 100vw - 248px) - 420px) / 13.6), 66px)}
+  .hero{
+    width:min(1500px, 100vw - 344px);
+    margin-inline:calc((min(1280px, 100vw - 248px) - 96px - min(1500px, 100vw - 344px)) / 2);
+    grid-template-columns:1.75fr 1fr;
+  }
+  .hero h1{font-size:min(calc((min(1500px, 100vw - 344px) - 24px) * .0468), 66px)}
   .hero h1 .hero-line{white-space:nowrap}
 }
