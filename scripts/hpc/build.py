@@ -33,7 +33,7 @@ def add(slug, title, desc, body, group='Learn', keywords=''):
 add('index', 'Your lab. Your launchpad.', 'A practical compute guide to Sharanga, for the Evolutionary Systems Biophysics Lab.', '''
 <section class="hero">
   <div><p class="eyebrow">ESB Lab / Compute guide</p><h1><span class="hero-line">High-Performance Computing.</span><br>Meet <em>big compute.</em></h1>
-  <p class="lead">From your first login to your next simulation.<br>A practical guide to Sharanga for the<br>Evolutionary Systems Biophysics Lab.</p>
+  <p class="lead">From your first login to your next simulation.<br>A practical guide to Sharanga.</p>
   <div class="hero-actions"><a class="button" href="start.html">Run your first job <span aria-hidden="true">↗</span></a><a class="button secondary" href="jobs.html">Build a job script <span aria-hidden="true">→</span></a></div>
   <p class="hero-meta">BITS PILANI, HYDERABAD CAMPUS · CHOWDHURY LAB</p></div>
   <figure class="hero-art"><img src="assets/esb-logo.png" alt="ESB Chowdhury Lab — Evolutionary Systems Biophysics: a neural network, energy landscape, and protein structures" width="1280" height="585"><figcaption class="art-label">Explore. Simulate. Understand.</figcaption></figure>

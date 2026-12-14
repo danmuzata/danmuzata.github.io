@@ -11,12 +11,13 @@
 
 /* Keep "High-Performance Computing." on one line in the hero. At the inherited
    66px it is wider than the text column and wrapped after "High-Performance".
-   The size is derived from that column's real width -- content caps at 1280px,
-   less the 248px sidebar and 48px gutters, split 1.5fr of 2.5fr -- so the line
-   fits at every width above the breakpoint. Below 1151px the existing
-   responsive sizes apply and it wraps normally, which is correct on a phone. */
+   The text column now takes everything the 300px logo column does not, and the
+   size is derived from that width -- content caps at 1280px, less the 248px
+   sidebar, 48px gutters, 24px gap and the logo column -- so the line fits at
+   every width above the breakpoint while staying near the original 66px. Below
+   1151px the existing responsive sizes apply and it wraps, as a phone needs. */
 @media (min-width:1151px){
-  .hero{grid-template-columns:1.5fr 1fr}
-  .hero h1{font-size:min(calc((100vw - 368px) * .039), 48px)}
+  .hero{grid-template-columns:minmax(0,1fr) 300px}
+  .hero h1{font-size:min(calc((min(1280px, 100vw - 248px) - 420px) / 13.6), 66px)}
   .hero h1 .hero-line{white-space:nowrap}
 }
