@@ -41,7 +41,7 @@ The website includes:
 * Education, fellowships, and awards
 * Contact information
 
-## ESB Lab HPC Field Guide (`/hpc/`)
+## ESB Lab HPC Compute Guide (`/hpc/`)
 
 A guide to the **Sharanga** cluster at BITS Pilani, Hyderabad, written for students
 joining the Chowdhury Lab. Live at https://danmuzata.github.io/hpc/ and featured at
