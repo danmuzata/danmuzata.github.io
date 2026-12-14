@@ -1132,6 +1132,96 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 .award-item h3 { margin: 0; font-size: 0.98rem; font-family: var(--font-display); flex: 0 0 auto; min-width: 260px; }
 .award-item p { margin: 0; color: var(--ink-soft); font-size: 0.88rem; font-family: var(--font-mono); }
 
+/* ---------- featured resource (live tool, Resources page) ---------- */
+
+.resource-feature {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 0;
+  text-decoration: none;
+  color: inherit;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--azure);
+  border-radius: 3px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  transition: border-left-width 0.25s ease, border-color 0.25s ease;
+}
+.resource-feature:hover,
+.resource-feature:focus-visible { border-left-width: 9px; border-color: var(--line-strong); border-left-color: var(--azure); }
+
+.resource-feature-plate {
+  display: grid;
+  place-items: center;
+  padding: 22px 20px;
+  background: #ffffff;
+  border-right: 1px solid var(--line);
+}
+.resource-feature-plate img { width: 100%; max-width: 210px; height: auto; display: block; }
+
+.resource-feature-body { display: block; padding: 24px 26px; }
+
+.resource-feature-status {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--azure);
+  background: var(--azure-wash);
+  border: 1px solid var(--azure-wash-strong);
+  border-radius: 2px;
+  padding: 0.2rem 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.resource-feature h2 { margin: 0 0 0.5rem; font-size: 1.25rem; line-height: 1.3; }
+.resource-feature p { margin: 0 0 14px; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.7; }
+.resource-feature p a { color: var(--seq-blue); }
+
+.resource-feature-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.resource-feature-chips span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.2rem 0.5rem;
+}
+
+.resource-feature-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--azure);
+}
+.resource-feature-cta .arrow { transition: transform 0.25s ease; }
+.resource-feature:hover .resource-feature-cta .arrow { transform: translateX(5px); }
+
+.resource-feature-note {
+  display: block;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 760px) {
+  .resource-feature { grid-template-columns: 1fr; }
+  .resource-feature-plate { border-right: none; border-bottom: 1px solid var(--line); padding: 18px; }
+  .resource-feature-plate img { max-width: 230px; }
+  .resource-feature-body { padding: 20px; }
+}
+
 /* ---------- featured talk (two-plate contact sheet) ---------- */
 
 .talk-feature {

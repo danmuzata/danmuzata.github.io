@@ -26,6 +26,15 @@ assets/images/pfdhfr-structure.png
 DSC_*.JPG
 _PMR*.jpg
 
+# Test fixtures written by scripts/hpc/check.py — regenerated on every run
+artifacts/
+
+# Never publish HPC access material, in any form
+*.ppk
+*.pem
+*.key
+access_keys*
+
 # Cloudflare Wrangler local cache (no secrets — those live in Cloudflare's
 # own secret store — but still a local build artifact, not site content)
 .wrangler/

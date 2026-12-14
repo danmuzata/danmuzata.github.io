@@ -17,7 +17,8 @@ analysis, graph-based machine learning, and reinforcement learning.
 ## Featured Research
 
 * **PfDHFR Fitness Landscape** — epistatic network constraints shaping predictable
-  antifolate resistance in *Plasmodium falciparum* dihydrofolate reductase (bioRxiv 2026)
+  antifolate resistance in *Plasmodium falciparum* dihydrofolate reductase
+  (Research Square preprint 2026; under review at *npj Antimicrobials and Resistance*)
 * **DHPS Evolvability** — a novel evolutionarily critical substructure in dihydropteroate
   synthase (Int. J. Biological Macromolecules, 2025)
 * **MUC1-C/ED ADC Design** — structural insight into MUC1-C/ED mutations for
@@ -39,6 +40,30 @@ The website includes:
 * Technical skills
 * Education, fellowships, and awards
 * Contact information
+
+## ESB Lab HPC Field Guide (`/hpc/`)
+
+A guide to the **Sharanga** cluster at BITS Pilani, Hyderabad, written for students
+joining the Chowdhury Lab. Live at https://danmuzata.github.io/hpc/ and featured at
+the top of the Resources page.
+
+The 11 guide pages plus `404.html` and `assets/search-data.js` are **generated** — do
+not hand-edit files in `hpc/`, they are overwritten. Page content and navigation live
+in `scripts/hpc/build.py`; styling and behaviour are the static
+`hpc/assets/style.css` and `hpc/assets/app.js`.
+
+```bash
+python3 scripts/hpc/build.py    # regenerate hpc/
+python3 scripts/hpc/check.py    # 50 behaviour checks, 12 pages, Bash syntax (needs node)
+python3 scripts/build_search_index.py   # re-index for site-wide search
+```
+
+`check.py` writes throwaway fixtures to `artifacts/`, which is gitignored.
+
+**Credentials are never published here.** The guide does not distribute keys — it
+teaches members to generate their own and have the public half enrolled. `.gitignore`
+blocks `*.ppk`, `*.pem`, `*.key` and `access_keys*`; source PDFs and key files stay
+outside this repository.
 
 ## Technologies Used
 
