@@ -296,10 +296,14 @@ section > h2 {
 .card a { color: var(--seq-blue); text-decoration: none; border-bottom: 1px solid var(--seq-blue-wash); }
 .card a:hover { border-bottom-color: var(--seq-blue); }
 
-/* justified long-form prose, hyphenated for clean rag on narrow columns */
+/* justified long-form prose, hyphenated for clean rag on narrow columns.
+   .project-authors is prose on Resources/Opportunities but a bullet-separated
+   author list on project pages, so only the prose variant opts in via .prose. */
 .card p,
 .hero-tagline,
-.lab-content p {
+.lab-content p,
+.resource-feature p,
+.project-authors.prose {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
@@ -1178,42 +1182,18 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 }
 
 .resource-feature h2 { margin: 0 0 0.5rem; font-size: 1.25rem; line-height: 1.3; }
-.resource-feature p { margin: 0 0 14px; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.7; }
-.resource-feature p a { color: var(--seq-blue); }
+.resource-feature p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.7; max-width: 70ch; }
 
-.resource-feature-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-.resource-feature-chips span {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--ink-soft);
-  background: var(--paper-sunken);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 0.2rem 0.5rem;
-}
-
-.resource-feature-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+/* opens in a new tab — the mark shifts on hover instead of a lift or scale */
+.resource-feature-ext {
+  display: inline-block;
   color: var(--azure);
+  font-size: 0.85em;
+  margin-left: 0.15rem;
+  transition: transform 0.25s ease;
 }
-.resource-feature-cta .arrow { transition: transform 0.25s ease; }
-.resource-feature:hover .resource-feature-cta .arrow { transform: translateX(5px); }
-
-.resource-feature-note {
-  display: block;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line);
-  font-size: 0.8rem;
-  line-height: 1.6;
-  color: var(--ink-faint);
-}
+.resource-feature:hover .resource-feature-ext,
+.resource-feature:focus-visible .resource-feature-ext { transform: translate(3px, -3px); }
 
 @media (max-width: 760px) {
   .resource-feature { grid-template-columns: 1fr; }
@@ -1482,12 +1462,19 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
    Project pages
    ========================================================================== */
 
+/* Width matches `section` (1400px) so the hero's left edge lines up with the
+   cards below it. On screens wider than ~950px a 900px hero read as centred
+   and visibly indented against the content underneath. Line length is kept
+   readable by capping the text itself, not the container. */
 .project-hero {
-  max-width: 900px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 72px 24px 40px;
   border-bottom: 1px solid var(--line);
 }
+
+.project-hero h1,
+.project-hero .project-subtitle { max-width: 900px; }
 
 .project-subtitle {
   font-family: var(--font-mono);
@@ -1511,6 +1498,7 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
   margin-bottom: 22px;
   line-height: 1.8;
   font-size: 0.96rem;
+  max-width: 900px;
 }
 
 .project-tags { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); }
