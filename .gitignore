@@ -42,3 +42,8 @@ access_keys*
 # Ad-hoc debug screenshots pasted during setup/troubleshooting
 12.png
 TRIED*.png
+
+# Sharanga login screenshots supplied for the house-rules page. They show the
+# shared account username, hostname, and live quota state — never publish them
+hpc01.png
+sharanga.png
