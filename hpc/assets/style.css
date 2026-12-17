@@ -27,3 +27,26 @@
   .hero h1{font-size:min(calc((min(1500px, 100vw - 344px) - 24px) * .0468), 66px)}
   .hero h1 .hero-line{white-space:nowrap}
 }
+
+/* Justified body prose, to match the main site. Scoped to running text only:
+   headings, tables, code, navigation, form labels, and the terminal keep a
+   ragged right edge, where justification would either look wrong or open
+   gaps. Narrow columns river badly when justified, so the rule stops below
+   600px and the text goes back to ragged right on a phone. */
+@media (min-width:601px){
+  .reading p,
+  .reading li,
+  .note,
+  .note p,
+  .panel .reading p,
+  .panel .reading li,
+  .faq details p{
+    text-align:justify;
+    text-justify:inter-word;
+    hyphens:auto;
+  }
+  /* Short one-line paragraphs look stretched rather than tidy when justified. */
+  .reading .code-label,
+  .reading .validation,
+  .note .code-label{text-align:left}
+}
