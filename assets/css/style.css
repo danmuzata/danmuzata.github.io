@@ -641,12 +641,13 @@ footer {
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  gap: 56px;
+  gap: 72px;
   width: 100%;
 }
 
-/* the text column grows to fill the row; the portrait is pushed flush to the
-   right edge by its own auto margin, so no dead space opens up between them */
+/* the text column grows to fill the row. The portrait follows it at a fixed
+   gutter rather than being pinned right: on a wide monitor the row is far
+   wider than a readable measure, and pinning opened a ~380px hole mid-hero */
 .hero-left { flex: 1 1 auto; max-width: 760px; }
 
 .hero h1 {
@@ -735,7 +736,7 @@ footer {
 .hero-btn:hover { background: var(--azure-deep); border-color: var(--azure-deep); }
 
 /* portrait: framed, editorial, right-aligned against the hero column */
-.hero-right { flex: 0 1 240px; min-width: 0; margin-left: auto; }
+.hero-right { flex: 0 1 240px; min-width: 0; }
 
 .profile-wrapper {
   padding: 0;
@@ -779,17 +780,23 @@ footer {
 /* between the stacking breakpoint and ~1100px the row is tight, so the larger
    portrait would eat into the text column: keep it at its smaller size there */
 @media (min-width: 769px) and (max-width: 1100px) {
+  .hero-top { gap: 48px; }
   .hero-right { flex: 0 1 190px; }
   .profile-wrapper { max-width: 190px; }
+}
+
+/* on a wide monitor the hero row outruns a readable text measure, so grow the
+   portrait into the leftover width instead of leaving it as empty page */
+@media (min-width: 1500px) {
+  .hero-right { flex: 0 1 300px; }
+  .profile-wrapper { max-width: 300px; }
 }
 
 @media (max-width: 768px) {
   .hero { text-align: left; padding: 48px 20px 36px; }
   .hero-top { flex-direction: column-reverse; }
   .hero-left, .hero-right { flex: 100%; max-width: 100%; }
-  /* once stacked the container is column-reverse, where an auto left margin
-     would override align-self and shove the portrait to the right edge */
-  .hero-right { align-self: flex-start; margin-left: 0; }
+  .hero-right { align-self: flex-start; }
   .profile-wrapper { width: 180px; }
   .profile-wrapper img { width: 180px; height: 220px; }
   .interest-list { grid-template-columns: 1fr; }
