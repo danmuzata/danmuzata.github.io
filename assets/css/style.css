@@ -648,7 +648,10 @@ footer {
 /* the text column grows to fill the row. The portrait follows it at a fixed
    gutter rather than being pinned right: on a wide monitor the row is far
    wider than a readable measure, and pinning opened a ~380px hole mid-hero */
-.hero-left { flex: 1 1 auto; max-width: 920px; }
+/* basis 0, not auto: with auto the column's basis is the intro's max-content
+   width (the whole paragraph on one line), and flex shrinks items in
+   proportion to their basis, which crushed the portrait to a thumbnail */
+.hero-left { flex: 1 1 0; min-width: 0; max-width: 920px; }
 
 .hero h1 {
   font-size: clamp(2.6rem, 6vw, 4.4rem);
@@ -738,7 +741,8 @@ footer {
 .hero-btn:hover { background: var(--azure-deep); border-color: var(--azure-deep); }
 
 /* portrait: framed, editorial, right-aligned against the hero column */
-.hero-right { flex: 0 1 240px; min-width: 0; }
+/* 0 0: the portrait holds its width instead of being shrunk by the text */
+.hero-right { flex: 0 0 240px; min-width: 0; }
 
 .profile-wrapper {
   padding: 0;
@@ -783,16 +787,13 @@ footer {
    portrait would eat into the text column: keep it at its smaller size there */
 @media (min-width: 769px) and (max-width: 1100px) {
   .hero-top { gap: 48px; }
-  .hero-right { flex: 0 1 190px; }
+  .hero-right { flex: 0 0 190px; }
   .profile-wrapper { max-width: 190px; }
 }
 
-/* on a wide monitor the hero row outruns a readable text measure, so grow the
-   portrait into the leftover width instead of leaving it as empty page */
-@media (min-width: 1500px) {
-  .hero-right { flex: 0 1 300px; }
-  .profile-wrapper { max-width: 300px; }
-}
+/* The portrait stays 240px on every desktop width. At 300px it stood ~400px
+   tall against a ~265px text column, and .hero-top is as tall as its tallest
+   child, so the surplus showed as an empty band beside the lower portrait. */
 
 @media (max-width: 768px) {
   .hero { text-align: left; padding: 48px 20px 36px; }
