@@ -58,27 +58,27 @@
 
   <url>
     <loc>https://danmuzata.github.io/hpc/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
     <loc>https://danmuzata.github.io/hpc/rules.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
     <loc>https://danmuzata.github.io/hpc/start.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
     <loc>https://danmuzata.github.io/hpc/access.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
     <loc>https://danmuzata.github.io/hpc/files.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
@@ -88,7 +88,7 @@
 
   <url>
     <loc>https://danmuzata.github.io/hpc/software.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
@@ -98,7 +98,22 @@
 
   <url>
     <loc>https://danmuzata.github.io/hpc/monitor.html</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+
+  <url>
+    <loc>https://danmuzata.github.io/hpc/prepare.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+
+  <url>
+    <loc>https://danmuzata.github.io/hpc/equilibrate.html</loc>
+    <lastmod>2026-12-19</lastmod>
+  </url>
+
+  <url>
+    <loc>https://danmuzata.github.io/hpc/analysis.html</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
@@ -108,12 +123,12 @@
 
   <url>
     <loc>https://danmuzata.github.io/hpc/reference.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
   <url>
     <loc>https://danmuzata.github.io/hpc/about.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
 
 </urlset>

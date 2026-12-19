@@ -52,3 +52,8 @@ sharanga.png
 # and run_equil.sh hardcodes it in the GMXRC path. Pages would serve both
 sinfo.png
 run_equil.sh
+
+# Source MD protocol documents behind hpc/prepare, equilibrate and analysis.
+# They name the shared account, its absolute GROMACS install path, and the
+# student they were written for. The guide carries placeholders instead
+mdscript/

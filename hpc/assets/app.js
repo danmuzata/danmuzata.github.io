@@ -146,12 +146,36 @@ if ($('command-search')) {
 
 // Builder: literal paths are shell-quoted. Setup and application commands are intentional Bash input.
 function shellQuote(value) { return "'" + value.replaceAll("'", "'\\''") + "'"; }
+// Partitions and their walltime limits, read from sinfo on 19 December 2026.
+// limit is in seconds; 0 means sinfo reported no limit. These are the facility's
+// values, not the account's: a QOS cap can still reject a request a partition allows.
+const PARTITIONS = {
+  compute:                     {limit:0,      gpu:false, label:'compute · CPU · no time limit · 22 nodes.'},
+  big_compute:                 {limit:432000, gpu:false, label:'big_compute · CPU · 5 days · 18 nodes. The cluster default partition.'},
+  big_compute_amd_9655:        {limit:432000, gpu:false, label:'big_compute_amd_9655 · CPU · 5 days · 6 AMD nodes.'},
+  gpu_v100_1:                  {limit:0,      gpu:true,  label:'gpu_v100_1 · one V100 · no time limit · 1 node.'},
+  gpu_v100_2:                  {limit:259200, gpu:true,  label:'gpu_v100_2 · V100 · 3 days · 3 nodes. The partition our MD protocols use.'},
+  gpu_a100_8:                  {limit:432000, gpu:true,  label:'gpu_a100_8 · A100 · 5 days · 1 node.'},
+  gpu_h100_4:                  {limit:345600, gpu:true,  label:'gpu_h100_4 · H100 · 4 days · 2 nodes. A QOS cap held an 8-core job here on 19 Dec 2026.'},
+  gpu_h200_8:                  {limit:172800, gpu:true,  label:'gpu_h200_8 · H200 · 2 days · 1 node.'},
+  gpu_rtx_pro_6000_6_csis_hyd: {limit:172800, gpu:true,  label:'gpu_rtx_pro_6000_6_csis_hyd · 2 days · 1 node. CSIS group only; do not assume lab access.'}
+};
+function seconds(time) { const [h,m,s] = time.split(':').map(Number); return h*3600 + m*60 + s; }
+function humanLimit(sec) { return sec % 86400 === 0 ? `${sec/86400} day${sec===86400?'':'s'}` : `${Math.floor(sec/3600)} hours`; }
+
+// Defaults come from the lab's GROMACS protocols. The same submission script serves
+// an apo protein and a protein-ligand complex: the difference lives in md.tpr, not here.
+const GMX_SETUP = 'module purge\nmodule load cuda-12.1.0-gcc-11.2.0-s5o57xp\nsource /path/to/gromacs-2024.5/bin/GMXRC';
 const PRESETS = {
-  hello: {name:'yourname_hello', partition:'compute', tasks:1, cpus:4, memory:1, walltime:'00:05:00', gpus:0, command:`bash -c 'echo "Hello from $(hostname)"; date'`},
-  python: {name:'yourname_analysis', partition:'compute', tasks:1, cpus:4, memory:8, walltime:'01:00:00', gpus:0, command:'python -u analysis.py'},
-  gpu: {name:'yourname_training', partition:'', tasks:1, cpus:4, memory:16, walltime:'01:00:00', gpus:1, command:'python -u train.py'},
-  gromacs: {name:'yourname_md', partition:'compute', tasks:1, cpus:8, memory:8, walltime:'01:00:00', gpus:0, command:'gmx mdrun -deffnm md -ntmpi 1 -ntomp "$SLURM_CPUS_PER_TASK"'},
-  mpi: {name:'yourname_mpi', partition:'compute', tasks:4, cpus:1, memory:8, walltime:'01:00:00', gpus:0, command:'./your_mpi_executable'}
+  gromacs_md: {name:'yourname_md', partition:'gpu_v100_2', tasks:1, cpus:8, memory:4, walltime:'72:00:00', gpus:1, setup:GMX_SETUP,
+               command:'gmx mdrun -deffnm md -cpi md.cpt -ntomp "$OMP_NUM_THREADS" -pin on -nb gpu -pme gpu -cpt 10 -maxh 70 -v'},
+  gromacs: {name:'yourname_md_cpu', partition:'compute', tasks:1, cpus:8, memory:8, walltime:'24:00:00', gpus:0, setup:GMX_SETUP,
+            command:'gmx mdrun -deffnm md -cpi md.cpt -ntmpi 1 -ntomp "$OMP_NUM_THREADS" -maxh 23 -v'},
+  hello: {name:'yourname_hello', partition:'compute', tasks:1, cpus:4, memory:1, walltime:'00:05:00', gpus:0, setup:'',
+          command:`bash -c 'echo "Hello from $(hostname)"; date'`},
+  python: {name:'yourname_analysis', partition:'compute', tasks:1, cpus:4, memory:8, walltime:'01:00:00', gpus:0, setup:'', command:'python -u analysis.py'},
+  gpu: {name:'yourname_training', partition:'', tasks:1, cpus:4, memory:16, walltime:'01:00:00', gpus:1, setup:'', command:'python -u train.py'},
+  mpi: {name:'yourname_mpi', partition:'compute', tasks:4, cpus:1, memory:8, walltime:'01:00:00', gpus:0, setup:'', command:'./your_mpi_executable'}
 };
 let generatedScript = '';
 function buildScript() {
@@ -164,7 +188,7 @@ function buildScript() {
     if (value(id)==='') errors.push('Fill in all numeric resource fields, including GPU count (0 for CPU work).');
   }
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(name)) errors.push('Use 1–64 letters, digits, underscores, or hyphens for the job name.');
-  if (!/^[A-Za-z0-9_-]+$/.test(partition)) errors.push('Enter a verified partition name using letters, digits, underscores, or hyphens.');
+  if (!/^[A-Za-z0-9_-]+$/.test(partition)) errors.push('Choose a partition. The list comes from sinfo; confirm your account may use the one you pick.');
   for (const [n,label,max,min] of [[tasks,'Tasks',192,1],[cpus,'CPU cores per task',192,1],[memory,'Host RAM',4096,1],[gpus,'GPUs',8,0]]) {
     if (!Number.isInteger(n) || n<min || n>max) errors.push(`${label} must be a whole number from ${min} to ${max}. These are builder bounds, not partition limits.`);
   }
@@ -176,7 +200,25 @@ function buildScript() {
   const mailType=value('mail-type'), mailUser=value('mail-user');
   if (mailType && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(mailUser)) errors.push('Enter your email address, or set notifications to Never.');
   if (!mailType && mailUser) errors.push('Choose when to be emailed, or clear the address.');
-  if (value('preset') === 'gromacs' && (tasks!==1 || gpus!==0)) errors.push('The GROMACS preset is for one CPU task with thread-MPI. Use one task and zero GPUs, or adapt a verified application-specific script.');
+  // Known partitions can be checked against what sinfo reported. Unknown ones cannot.
+  const meta = PARTITIONS[partition];
+  if ($('partition-hint')) {
+    $('partition-hint').textContent = meta ? meta.label : 'Read from sinfo on 19 December 2026. Confirm your own access.';
+  }
+  if (meta) {
+    if (meta.limit && /^\d{1,3}:[0-5]\d:[0-5]\d$/.test(time) && seconds(time) > meta.limit) {
+      errors.push(`Walltime is longer than ${partition} allows (${humanLimit(meta.limit)}). Shorten it, or choose a partition with a longer limit.`);
+    }
+    if (gpus > 0 && !meta.gpu) errors.push(`${partition} has no GPUs. Pick a gpu_* partition, or set GPU cards to 0.`);
+  }
+  // -maxh must stop GROMACS before Slurm does, or the final checkpoint is never written.
+  const maxh = command.match(/-maxh\s+([\d.]+)/);
+  if (maxh && /^\d{1,3}:[0-5]\d:[0-5]\d$/.test(time)) {
+    const hours = seconds(time) / 3600;
+    if (Number(maxh[1]) >= hours) errors.push(`-maxh ${maxh[1]} does not stop GROMACS before the ${hours} hour walltime. Lower it by an hour or so, or ask for more time.`);
+  }
+  if (value('preset') === 'gromacs' && (tasks!==1 || gpus!==0)) errors.push('The GROMACS thread-MPI preset is for one CPU task. Use one task and zero GPUs, or switch to the GPU preset.');
+  if (value('preset') === 'gromacs_md' && tasks!==1) errors.push('Thread-MPI GROMACS wants a single task. Keep tasks at 1 and give it cores with CPU cores per task.');
   if (value('preset') === 'gpu' && gpus<1) errors.push('The GPU training preset requires at least one GPU.');
   if (value('preset') === 'hello' && tasks!==1) errors.push('Keep the hello test to one task.');
   $('builder-errors').textContent = errors.join('\n');

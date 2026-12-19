@@ -51,7 +51,7 @@ for path in SITE.rglob('*'):
     if not path.is_file(): continue
     if path.suffix.lower() in {'.ppk','.pub','.pem','.key','.zip','.pdf'}:
         errors.append(f'Forbidden deployment file: {path.name}')
-    if path.suffix in {'.html','.js','.css','.svg'}:
+    if path.suffix in {'.html','.js','.css','.svg','.sh'}:
         text=path.read_text()
         if re.search(r'(PuTTY-User-Key-File-|-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY-----|Private-Lines:)',text):
             errors.append(f'Private key material detected: {path.name}')
@@ -60,9 +60,12 @@ for path in SITE.rglob('*'):
             errors.append('Unexpected remote stylesheet/font dependency')
 for name in ('app.js','search-data.js'):
     subprocess.run(['node','--check',str(SITE/'assets'/name)],check=True)
+# Shipped shell assets are downloadable, so they must parse as Bash.
+for shipped in sorted(SITE.rglob('*.sh')):
+    subprocess.run(['bash','-n',str(shipped)],check=True,timeout=10,capture_output=True)
 if errors:
     raise SystemExit('\n'.join(errors))
-print(f'PASS: {len(pages)} HTML pages; local links/assets/anchors, IDs, landmarks, alt text, and deployment exclusions.')
+print(f'PASS: {len(pages)} HTML pages and {len(list(SITE.rglob("*.sh")))} shell asset; local links/assets/anchors, IDs, landmarks, alt text, Bash syntax, and deployment exclusions.')
 subprocess.run(['node',str(Path(__file__).resolve().parent/'check-app.cjs')],check=True,timeout=30)
 fixtures=json.loads((ROOT/'artifacts/generated-scripts.json').read_text())
 with tempfile.TemporaryDirectory() as temp:

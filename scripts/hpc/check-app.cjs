@@ -35,7 +35,7 @@ function fixture({builder=false,checklist=false,commands=false}={}){
   const groups={};
   const storage=new Map();
   if(builder){
-    const fields={'job-form':'',preset:'hello','job-name':'yourname_hello',partition:'compute',tasks:'1',cpus:'4',memory:'1',walltime:'00:05:00',gpus:'0','mail-type':'','mail-user':'',workdir:'.',setup:'',command:`bash -c 'echo "Hello from $(hostname)"; date'`,'script-output':'','builder-errors':'','builder-status':'','download-script':'','copy-script':''};
+    const fields={'job-form':'',preset:'hello','job-name':'yourname_hello',partition:'compute',tasks:'1',cpus:'4',memory:'1',walltime:'00:05:00',gpus:'0','mail-type':'','mail-user':'',workdir:'.',setup:'',command:`bash -c 'echo "Hello from $(hostname)"; date'`,'script-output':'','builder-errors':'','builder-status':'','download-script':'','copy-script':'','partition-hint':''};
     for(const [id,value]of Object.entries(fields))get(id).value=value;
   }
   if(checklist){
@@ -60,7 +60,7 @@ function script(){return f.ids['script-output'].textContent;}
 function bashCheck(text){generated.push(text);check(text.startsWith('#!/bin/bash'),'Bash fixture starts with the interpreter');}
 check(script().startsWith('#!/bin/bash'),'Default script exists');
 check(!script().includes('--gres'),'CPU jobs omit GPUs');bashCheck(script());
-for(const preset of ['hello','python','gpu','gromacs','mpi']){
+for(const preset of ['hello','python','gpu','gromacs','gromacs_md','mpi']){
   f.ids.preset.value=preset;f.ids.preset.fire('change');
   if(preset==='gpu'){
     check(f.ids['download-script'].disabled,'GPU requires a verified partition');
@@ -71,7 +71,40 @@ for(const preset of ['hello','python','gpu','gromacs','mpi']){
   check(!f.ids['download-script'].disabled,`${preset} generates a script`);bashCheck(script());
   check(script().includes('srun '),`${preset} launches through srun`);
   if(preset==='mpi') check(script().includes('--ntasks=4'),'MPI allocates four tasks');
+  if(preset==='gromacs_md'){
+    check(script().includes('--partition=gpu_v100_2'),'MD preset defaults to the protocol partition');
+    check(script().includes('--gres=gpu:1'),'MD preset reserves one GPU card');
+    check(script().includes('--cpus-per-task=8'),'MD preset defaults to eight cores');
+    check(script().includes('--mem=4G'),'MD preset defaults to 4 GiB host RAM');
+    check(script().includes('--time=72:00:00'),'MD preset defaults to a three-day walltime');
+    check(script().includes('module load cuda-12.1.0-gcc-11.2.0-s5o57xp'),'MD preset preloads the CUDA module');
+    check(script().includes('GMXRC'),'MD preset sources GMXRC');
+    check(script().includes('-nb gpu -pme gpu'),'MD preset offloads nonbonded and PME to the GPU');
+    check(!/schowdhury/.test(script()),'MD preset carries no account name');
+    check(f.ids['partition-hint'].textContent.includes('V100'),'Partition hint describes the chosen partition');
+  }
 }
+
+// Partition limits and the maxh/walltime relationship, which the lab protocols get
+// wrong in both directions. All values below come from sinfo on 19 December 2026.
+f.ids.preset.value='gromacs_md';f.ids.preset.fire('change');
+set('walltime','96:00:00');
+check(f.ids['download-script'].disabled,'Walltime beyond the gpu_v100_2 three-day limit is rejected');
+check(/3 days/.test(f.ids['builder-errors'].textContent),'Rejection names the partition limit');
+set('partition','gpu_a100_8');
+check(!f.ids['download-script'].disabled,'The same request fits a five-day partition');bashCheck(script());
+set('partition','compute');
+check(f.ids['download-script'].disabled,'GPU cards on a CPU partition are rejected');
+set('partition','gpu_v100_2');set('walltime','72:00:00');
+check(!f.ids['download-script'].disabled,'Restoring a valid partition and walltime recovers');
+set('command','gmx mdrun -deffnm md -maxh 72 -v');
+check(f.ids['download-script'].disabled,'maxh equal to the walltime is rejected');
+set('command','gmx mdrun -deffnm md -maxh 80 -v');
+check(f.ids['download-script'].disabled,'maxh beyond the walltime is rejected');
+set('command','gmx mdrun -deffnm md -maxh 70 -v');
+check(!f.ids['download-script'].disabled,'maxh below the walltime is accepted');bashCheck(script());
+set('tasks',2);check(f.ids['download-script'].disabled,'MD preset rejects multiple ranks');set('tasks',1);
+f.ids.preset.value='hello';f.ids.preset.fire('change');
 f.ids.preset.value='hello';f.ids.preset.fire('change');
 set('workdir',"/research/O'Brien run/$(touch SHOULD_NOT_RUN)");
 check(script().includes("'\\''"),'Apostrophes in paths are shell quoted');bashCheck(script());

@@ -59,6 +59,12 @@ add('index', 'Your lab. Your launchpad.', 'A practical compute guide to Sharanga
     (5,'jobs','LAUNCH','Put your work in motion','Build a Slurm script for analysis, simulations, or model training.'),
     (6,'monitor','FOLLOW THROUGH','Watch. Learn. Improve.','Read the queue, inspect logs, and make your next run better.'),
 ]) + '''</div></section>
+<section><div class="section-heading"><h2>From a structure to a trajectory.</h2><small>THE MOLECULAR DYNAMICS TRACK</small></div><div class="journey-grid">
+''' + ''.join(f'<a class="journey-card" href="{slug}.html"><span class="card-number">{tag}<span class="arrow" aria-hidden="true">↗</span></span><h3>{title}</h3><p>{desc}</p></a>' for slug, tag, title, desc in [
+    ('prepare','STEP ONE / BUILD','Build your system','Repair the structure, parameterise the ligand, and solvate a neutral box.'),
+    ('equilibrate','STEP TWO / SETTLE','Equilibrate &amp; launch','Minimise, reach temperature and density, then build the file the cluster needs.'),
+    ('analysis','STEP THREE / MEASURE','Read the trajectory','Undo the periodic box, then measure stability, flexibility and contacts.'),
+]) + '''</div></section>
 <div class="home-bottom"><section class="terminal" aria-label="Example commands, not a live terminal"><div class="terminal-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="title">your next discovery starts here · example</span></div><pre><span class="comment"># A script. A queue. A new possibility.</span>
 <span class="prompt">$</span> sbatch job.sh
 Submitted batch job 12345
@@ -149,26 +155,29 @@ add('resources','Find your compute.','Understand what your workload needs, then 
 software = section('Discover before you install', '<p>Sharanga provides environment modules and Spack for centrally installed software. Use the installed names and versions shown on the cluster; historical versions in the PDF are examples.</p>' + code('module avail\nmodule list\nmodule spider gromacs\nmodule spider cuda') + '<p><code>module spider</code> is available with Lmod; if your module implementation lacks it, use <code>module avail</code> and <code>module help MODULE_NAME</code>.</p>')
 software += section('Load a consistent software stack', code('module show MODULE_NAME\nmodule load MODULE_NAME\nmodule list') + '<p>Replace <code>MODULE_NAME</code> with the exact entry from <code>module avail</code>. Load the same compiler/MPI stack used to build an application. Add these setup lines to the batch script so it works independently of your interactive shell.</p>' + code('spack find\nspack find --loaded') + '<p>Where Spack is configured, inspect available packages and use <code>spack load PACKAGE_SPEC</code> with the package/version/compiler you actually need. Avoid mixing unrelated module and Spack stacks.</p>')
 software += section('Python and Conda', '<p>First check the facility’s <a href="https://sharanga.hpc.bits-hyderabad.ac.in/docs/faq/software/anaconda/">software documentation</a> or ask the HPC team for its current Anaconda module. In a batch script, explicitly initialize Conda rather than relying on an interactive-only <code>.bashrc</code>.</p>' + code('# Replace this path with your confirmed Conda installation.\nsource /path/to/conda/etc/profile.d/conda.sh\nconda activate esb-research\npython --version\nconda list','Example setup · edit before use') + '<p>Environment creation, installations, and heavy dependency solving should follow facility policy. Run scientific workloads through Slurm. Save a reproducible environment description with the project.</p>' + code('conda env export --from-history > environment.yml\npython -m pip freeze > requirements.txt','Inside the intended environment'))
-software += section('For molecular dynamics', '<p>Identify whether the installed GROMACS build uses thread-MPI (<code>gmx</code>) or external MPI (<code>gmx_mpi</code>), and whether it supports GPUs. The builder includes a <strong>single-task, CPU GROMACS example</strong>; it does not assume a particular GPU-enabled build.</p>' + code('gmx --version\n# Or, for an external-MPI installation:\ngmx_mpi --version','On HPC · after loading your confirmed module') + '<p>Match ranks and threads to the application build. A GPU allocation alone does not enable acceleration in a CPU-only executable. Check the application log to confirm GPU use.</p>')
+software += section('For molecular dynamics', '<p>Identify whether the installed GROMACS build uses thread-MPI (<code>gmx</code>) or external MPI (<code>gmx_mpi</code>), and whether it supports GPUs. The builder includes a <strong>single-task, CPU GROMACS example</strong>; it does not assume a particular GPU-enabled build.</p>' + code('gmx --version\n# Or, for an external-MPI installation:\ngmx_mpi --version','On HPC · after loading your confirmed module') + '<p>Match ranks and threads to the application build. A GPU allocation alone does not enable acceleration in a CPU-only executable. Check the application log to confirm GPU use.</p>'
++ note('The lab\u2019s own GROMACS workflow has its own pages. <a href="prepare.html">Build your system</a> covers structure preparation and ligand parameterisation, <a href="equilibrate.html">Equilibrate, then launch</a> covers the <code>.mdp</code> files and the run input, and <a href="analysis.html">Read the trajectory</a> covers the analysis. Preparation runs on your laptop, so the Ubuntu GROMACS package is enough for it.'))
 software += section('Record what made the result', '<p>Keep the code revision, input checksums, software versions, environment file, Slurm script, random seeds, and job ID with each run. Preserve checkpoints using the application’s supported mechanism.</p>')
 add('software','Set up your tools.','Make the environment explicit, repeatable, and appropriate for your application.',software,keywords='modules spack conda python gromacs cuda mpi environment software reproducibility')
 
-jobs = note('This builder checks script structure and input values. <strong>It does not verify live partition limits, account permissions, installed software, or whether your command will run.</strong> Confirm these on Sharanga before submitting.')
+jobs = note('The builder opens on the lab\u2019s GROMACS GPU job, with the partition, cores, memory, walltime, module loads and <code>mdrun</code> line already filled in from our own protocols. Change what your run needs and the script rewrites itself. It checks structure, resource values, and the walltime against the partition limits read from <code>sinfo</code> on 19 December 2026. <strong>It cannot see live limits, your account\u2019s permissions, or whether your command will run.</strong> Confirm those on Sharanga.')
 jobs += '''<noscript><p class="noscript">The interactive builder needs JavaScript. Use the complete batch example in <a href="start.html">Your first job</a> without JavaScript.</p></noscript>
 <div class="builder-layout"><section class="panel"><h2>Plan your run</h2><form id="job-form" class="builder-form">
-<label class="wide">Workload<select id="preset"><option value="hello">Hello / scheduler smoke test</option><option value="python">Python analysis · CPU</option><option value="gpu">Python training · GPU</option><option value="gromacs">GROMACS · CPU / thread-MPI</option><option value="mpi">MPI executable · CPU</option></select></label>
-<label class="wide">Job name<input id="job-name" value="yourname_hello" required maxlength="64" pattern="[A-Za-z0-9_-]+"><small>Include your name for a shared lab account.</small></label>
-<label class="wide">Partition<input id="partition" value="compute" list="partitions" required pattern="[A-Za-z0-9_-]+"><datalist id="partitions"><option value="compute"><option value="big_compute"><option value="big_compute_amd_9655"><option value="gpu_v100_1"><option value="gpu_v100_2"><option value="gpu_a100_8"><option value="gpu_h100_4"><option value="gpu_h200_8"><option value="gpu_rtx_pro_6000_6_csis_hyd"></datalist><small>Names read from sinfo on 19 December 2026. Confirm access and current limits yourself.</small></label>
+<label class="wide">Workload<select id="preset"><option value="gromacs_md">GROMACS production MD · GPU</option><option value="gromacs">GROMACS · CPU / thread-MPI</option><option value="hello">Hello / scheduler smoke test</option><option value="python">Python analysis · CPU</option><option value="gpu">Python training · GPU</option><option value="mpi">MPI executable · CPU</option></select><small>Opens on the lab's GROMACS GPU run. The same script serves apo and holo systems.</small></label>
+<label class="wide">Job name<input id="job-name" value="yourname_md" required maxlength="64" pattern="[A-Za-z0-9_-]+"><small>Start it with your own name, so the shared queue stays readable.</small></label>
+<label class="wide">Partition<select id="partition" required><option value="">Choose a partition…</option><option value="compute">compute · CPU · no time limit · 22 nodes</option><option value="big_compute">big_compute · CPU · 5 days · 18 nodes</option><option value="big_compute_amd_9655">big_compute_amd_9655 · CPU · AMD · 5 days · 6 nodes</option><option value="gpu_v100_1">gpu_v100_1 · GPU · no time limit · 1 node</option><option value="gpu_v100_2" selected>gpu_v100_2 · GPU · 3 days · 3 nodes</option><option value="gpu_a100_8">gpu_a100_8 · GPU · 5 days · 1 node</option><option value="gpu_h100_4">gpu_h100_4 · GPU · 4 days · 2 nodes</option><option value="gpu_h200_8">gpu_h200_8 · GPU · 2 days · 1 node</option><option value="gpu_rtx_pro_6000_6_csis_hyd">gpu_rtx_pro_6000_6_csis_hyd · GPU · CSIS only · 2 days · 1 node</option></select><small id="partition-hint">Read from sinfo on 19 December 2026. Confirm your own access.</small></label>
 <label>Tasks / MPI ranks<input id="tasks" type="number" min="1" max="192" step="1" value="1" required></label>
-<label>CPU cores per task<input id="cpus" type="number" min="1" max="192" step="1" value="4" required></label>
-<label>Total host RAM (GiB)<input id="memory" type="number" min="1" max="4096" step="1" value="1" required></label>
-<label>Walltime (HH:MM:SS)<input id="walltime" value="00:05:00" required pattern="[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]"><small>For example, 24:00:00. Confirm the partition’s maximum.</small></label>
-<label class="wide">GPUs (0 for CPU jobs)<input id="gpus" type="number" min="0" max="8" step="1" value="0" required><small>Uses --gres=gpu:N; confirm the facility’s accepted request syntax.</small></label>
+<label>CPU cores per task<input id="cpus" type="number" min="1" max="192" step="1" value="8" required><small>Becomes OMP_NUM_THREADS.</small></label>
+<label>Total host RAM (GiB)<input id="memory" type="number" min="1" max="4096" step="1" value="4" required><small>Not GPU memory. Our MD runs use 4 to 8.</small></label>
+<label>Walltime (HH:MM:SS)<input id="walltime" value="72:00:00" required pattern="[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]"><small>72:00:00 is three days. Checked against the partition limit.</small></label>
+<label class="wide">GPU cards to reserve<input id="gpus" type="number" min="0" max="8" step="1" value="1" required><small>Written into the script as --gres=gpu:N. Use 0 for a CPU-only job. One GROMACS mdrun uses one card, so our MD runs use 1.</small></label>
 <label>Email me<select id="mail-type"><option value="">Never</option><option value="END,FAIL">When it ends or fails</option><option value="ALL">Every state change</option></select><small>Adds --mail-type.</small></label>
 <label>Your email address<input id="mail-user" type="email" placeholder="pXXXXXXXX@hyderabad.bits-pilani.ac.in" maxlength="100" autocomplete="off"><small>Your own address, not the account holder’s.</small></label>
 <label class="wide">Working directory<input id="workdir" value="." required><small>A literal absolute path, or . for the submission directory. Shell variables are not expanded.</small></label>
-<label class="wide">Environment setup<textarea id="setup" rows="3" spellcheck="false" placeholder="module load YOUR_CONFIRMED_MODULE"></textarea><small>Optional Bash lines. Add verified module loads or explicit Conda initialization here.</small></label>
-<label class="wide">Application command<textarea id="command" rows="3" required spellcheck="false">bash -c 'echo "Hello from $(hostname)"; date'</textarea><small>The builder prefixes this with srun. Enter your application command without srun.</small></label>
+<label class="wide">Environment setup<textarea id="setup" rows="4" spellcheck="false" placeholder="module load YOUR_CONFIRMED_MODULE">module purge
+module load cuda-12.1.0-gcc-11.2.0-s5o57xp
+source /path/to/gromacs-2024.5/bin/GMXRC</textarea><small>From the lab protocols. Replace the GMXRC path with the lab’s own, and confirm the module name with module avail.</small></label>
+<label class="wide">Application command<textarea id="command" rows="3" required spellcheck="false">gmx mdrun -deffnm md -cpi md.cpt -ntomp "$OMP_NUM_THREADS" -pin on -nb gpu -pme gpu -cpt 10 -maxh 70 -v</textarea><small>The builder prefixes this with srun. Keep -maxh below the walltime, so GROMACS writes a final checkpoint before Slurm kills it.</small></label>
 </form></section><section class="builder-output" aria-labelledby="script-heading"><div class="section-heading"><h2 id="script-heading">Your batch script</h2><small>job.sh</small></div>
 <div class="terminal"><div class="terminal-bar"><span>bash / Slurm</span><button type="button" class="copy" id="copy-script">Copy script</button></div><pre id="script-output" tabindex="0" aria-label="Generated job script"></pre></div>
 <div id="builder-errors" class="form-errors" role="status"></div><div class="hero-actions"><button class="button" type="button" id="download-script">Download job.sh ↓</button></div><p class="validation" id="builder-status"></p></section></div>
@@ -178,9 +187,98 @@ jobs += section('Partitions, and the walltime each one allows', '<p>The partitio
 
 jobs += section('Submit deliberately', '<p>Save the script on HPC in the project directory. Inspect it, verify that the software and inputs exist, then check the request and submit.</p>' + code('sbatch --test-only job.sh\nsbatch job.sh\nsqueue --me') + '<p>Successful submission gives you a job ID. It does not mean the job has started. Logs appear when it runs. <a href="monitor.html">Learn to follow the job →</a></p>')
 jobs += section('Know what you requested', table(['Directive','What it means'],[['<code>--ntasks</code>','Independent tasks / MPI ranks. A plain Python script usually uses one.'],['<code>--cpus-per-task</code>','CPU cores reserved for each task; not an instruction to automatically parallelize your program.'],['<code>--mem</code>','Host memory per node; this builder uses one node. This is not GPU VRAM.'],['<code>--gres=gpu:N</code>','GPU count for the allocation. Only emitted when GPU count is greater than zero.'],['<code>--time</code>','Walltime limit. Save checkpoints before the job reaches it.'],['<code>%x</code> / <code>%j</code>','Slurm expands these into the job name and job ID in log filenames.']]) + '<p>Everything you request here is reserved for you whether your program uses it or not, so ask for what the job needs rather than the largest number the partition allows. See <a href="rules.html">House rules</a> on sizing a request, and never run the command on the login node instead of submitting it.</p>')
-jobs += section('A worked example: GROMACS from minimisation to production', '<p>The script below runs a whole simulation in one submission. It minimises, equilibrates under NVT and then NPT, and finishes with production MD. Each stage is skipped when its output already exists and its log reports that mdrun finished. Resubmitting after a timeout therefore carries on rather than starting again.</p><p>Nothing in it is specific to a holo system. The only line that decides apo or holo is the topology, set once at the top as <code>TOP</code>. Point that at your own topology and the same script runs either case, provided the matching <code>.mdp</code> files, starting structure, and index file are in the directory.</p>' + code('#!/bin/bash\n#SBATCH -J IRN_CP6\n#SBATCH -p gpu_h100_4\n#SBATCH --gres=gpu:1\n#SBATCH -N 1\n#SBATCH --ntasks=1\n#SBATCH --cpus-per-task=8\n#SBATCH --mem=4G\n#SBATCH -t 3-00:00:00\n#SBATCH -o slurm.%j.out\n#SBATCH -e slurm.%j.err\n#SBATCH --mail-user=YOUR_EMAIL@hyderabad.bits-pilani.ac.in\n#SBATCH --mail-type=ALL\n\nset -euo pipefail\n\n# ---- what this run is -------------------------------------------------\nTOP=topol_holo.top     # topol.top, or topol_apo.top, for an apo system\nNDX=index.ndx\nMAXH=71                # hours; keep just under the walltime requested above\n\n# ---- environment ------------------------------------------------------\nmodule purge\nmodule load YOUR_GCC_MODULE YOUR_CUDA_MODULE\nsource /path/to/gromacs-2024.5/bin/GMXRC\n\ncd "$SLURM_SUBMIT_DIR"\nexport OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"\ngmx --version\n\n# Refuse to start if another pipeline job is already live in this directory.\nexec 9>.pipeline.lock\nflock -n 9 || { echo "Another pipeline job is active here."; exit 1; }\n\n# ---- helpers ----------------------------------------------------------\ncompleted() {   # a stage counts as done only if mdrun itself said so\n  [[ -s "$1.gro" && -s "$1.log" ]] && grep -q "Finished mdrun" "$1.log"\n}\n\nrun_mdrun() {\n  srun --ntasks=1 gmx mdrun -deffnm "$1" \\\n       -ntmpi 1 -ntomp "$OMP_NUM_THREADS" -pin on \\\n       -nb gpu -pme gpu -cpt 10 -maxh "$MAXH" -v "${@:2}"\n}\n\nstage() {       # stage <name> <grompp arguments...>\n  local name=$1; shift\n  if completed "$name"; then\n    echo "SKIP $name, already finished."\n    return\n  fi\n  gmx grompp "$@" -o "$name.tpr"\n  run_mdrun "$name"\n  if ! completed "$name"; then\n    echo "$name did not finish. Stopping."\n    exit 1\n  fi\n}\n\n# ---- equilibration ----------------------------------------------------\nstage em  -f minim.mdp -c solv_ions.gro                 -p "$TOP" -n "$NDX"\nstage nvt -f nvt.mdp   -c em.gro  -r em.gro             -p "$TOP" -n "$NDX"\nstage npt -f npt.mdp   -c nvt.gro -r nvt.gro -t nvt.cpt -p "$TOP" -n "$NDX"\n\n# ---- production, and able to resume -----------------------------------\nif completed md; then\n  echo "Production MD already finished."\nelif [[ -s md.cpt ]]; then\n  echo "Checkpoint found. Resuming production MD."\n  run_mdrun md -cpi md.cpt -noappend\nelse\n  gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p "$TOP" -n "$NDX" -o md.tpr\n  run_mdrun md\nfi\n\necho "Finished at $(date)."\n', 'run_md.sh · edit the header, then sbatch it') + '<p>In day-to-day use the part you edit is the header. Everything below it describes the pipeline, and changes only when the science does.</p>' + table(['Header line','What it sets','What to check'], [['<code>-J IRN_CP6</code>', 'The job name, and <code>%x</code> in any log filename.', 'Start it with your own name, so the queue is readable.'], ['<code>-p gpu_h100_4</code>', 'The partition.', 'It must exist in <code>sinfo</code>, and your walltime must fit its limit.'], ['<code>--gres=gpu:1</code>', 'One GPU for the job.', 'Useful only if the GROMACS build is GPU enabled.'], ['<code>-N 1</code> and <code>--ntasks=1</code>', 'One node, one task.', 'Thread-MPI GROMACS wants a single task.'], ['<code>--cpus-per-task=8</code>', 'CPU cores for that task, which become <code>OMP_NUM_THREADS</code>.', 'A QOS cap can reject this even when the partition would accept it.'], ['<code>--mem=4G</code>', 'Host RAM.', 'This is not GPU memory. GPU memory comes with the card.'], ['<code>-t 3-00:00:00</code>', 'Walltime, as D-HH:MM:SS.', 'Change <code>MAXH</code> whenever you change this.'], ['<code>-o</code> and <code>-e</code>', 'Where output and errors are written.', '<code>%j</code> expands to the job ID.'], ['<code>--mail-user</code>, <code>--mail-type</code>', 'Who is emailed, and when.', 'Your own address, not the account holder’s.']]) + note('Two values have to move together. <code>-t</code> is what Slurm allows, and <code>MAXH</code> is when GROMACS stops itself and writes a final checkpoint. Keep <code>MAXH</code> an hour or so below the walltime. If you raise one and forget the other, the job is killed mid-write and you lose the tail of the run.', True) + '<p>The lock file is worth keeping. It stops a second submission in the same directory from writing over the first, which is an easy mistake to make when a job seems stuck. Module names and the GMXRC path are specific to this cluster, so confirm them with <code>module avail</code> before the first run. See <a href="software.html">Set up your tools</a>.</p>')
+# The lab's own production job script, reproduced from the GROMACS protocol
+# documents. Only the GMXRC path is changed, because the original names the
+# shared account's home directory. Written once here, then both embedded in the
+# page and written to hpc/assets/md_job.sh, so the two can never drift apart.
+MD_JOB = """#!/bin/bash
+#SBATCH -J Complex_500ns
+#SBATCH -p gpu_v100_2
+#SBATCH --gres=gpu:1
+#SBATCH -N 1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=8G
+#SBATCH -t 3-00:00:00
+#SBATCH -o slurm.%j.out
+#SBATCH -e slurm.%j.err
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=YOUR_EMAIL
 
-add('jobs','Put your work in motion.','Build a readable Slurm script for your next experiment.',jobs,'Tools',keywords='script builder generator slurm sbatch gromacs mpi python training download partitions walltime gpu h100 h200 a100 v100 qos mail notification equilibration nvt npt production checkpoint apo holo')
+set -e
+
+module purge
+module load cuda-12.1.0-gcc-11.2.0-s5o57xp
+source /path/to/gromacs-2024.5/bin/GMXRC
+
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+cd "$SLURM_SUBMIT_DIR"
+
+echo "Job started: $(date)"
+echo "Node: $(hostname)"
+echo "GROMACS version:"
+gmx --version
+
+# Run with GPU acceleration for nonbonded interactions and PME.
+# Stop before the 72-hour scheduler limit to allow checkpointing.
+srun gmx mdrun \\
+    -deffnm md \\
+    -cpi md.cpt \\
+    -ntomp "$OMP_NUM_THREADS" \\
+    -pin on \\
+    -nb gpu \\
+    -pme gpu \\
+    -cpt 10 \\
+    -maxh 70 \\
+    -v
+
+echo "Job ended: $(date)"
+"""
+
+jobs += section('The lab\u2019s GROMACS job script', '<p>This is the script our protocols use, for a 500 ns production run on one GPU. It assumes <code>md.tpr</code> is already in the directory, built as <a href="equilibrate.html">Equilibrate, then launch</a> describes. Apo or holo, it is the same script.</p>'
++ '<p>Write it on the cluster, in the project directory.</p>'
++ code('nano md_Protein_Name.sh')
++ code(MD_JOB, 'md_Protein_Name.sh · save on HPC')
++ '<div class="hero-actions"><a class="button" href="assets/md_job.sh" download="md_job.sh">Download the script \u2193</a><a class="button secondary" href="equilibrate.html">Where md.tpr comes from \u2192</a></div>'
++ '<p>In nano, <kbd>Ctrl</kbd>+<kbd>O</kbd> writes the file, <kbd>Enter</kbd> confirms the name, and <kbd>Ctrl</kbd>+<kbd>X</kbd> exits. The only part you edit is the header.</p>'
++ table(['Header line','What it sets','What to check'],[
+    ['<code>-J Complex_500ns</code>','The job name, and <code>%x</code> in any log filename.','Start it with your own name, so the shared queue stays readable.'],
+    ['<code>-p gpu_v100_2</code>','The partition.','It must exist in <code>sinfo</code>, and your walltime must fit its limit.'],
+    ['<code>--gres=gpu:1</code>','One GPU card for the job.','Useful only if the GROMACS build is GPU enabled.'],
+    ['<code>-N 1</code> and <code>--ntasks=1</code>','One node, one task.','Thread-MPI GROMACS wants a single task. Give it cores, not ranks.'],
+    ['<code>--cpus-per-task=8</code>','Cores for that task, which become <code>OMP_NUM_THREADS</code>.','A QOS cap can reject this even where the partition would accept it.'],
+    ['<code>--mem=8G</code>','Host RAM.','Not GPU memory. GPU memory comes with the card.'],
+    ['<code>-t 3-00:00:00</code>','Walltime, as D-HH:MM:SS.','Three days. Change <code>-maxh</code> whenever you change this.'],
+    ['<code>-o</code> and <code>-e</code>','Where output and errors are written.','<code>%j</code> expands to the job ID.'],
+    ['<code>--mail-user=YOUR_EMAIL</code>','Who is emailed when the job ends or fails.','Your own address, not the account holder\u2019s.'],
+    ['<code>source .../GMXRC</code>','The GROMACS build this run uses.','Replace the placeholder with the lab path. Ask the admins for it.'],
+    ['<code>module load cuda-...</code>','The CUDA toolkit.','Confirm the exact module name with <code>module avail</code>.']])
++ note('<p>The walltime is three days, but <code>-maxh 70</code> makes <code>mdrun</code> stop at 70 hours and write a final checkpoint. If the run has not finished, submit the same script again. <code>-cpi md.cpt</code> picks it up from there.</p><p>Those two numbers have to move together. Raise <code>-t</code> without raising <code>-maxh</code> and you waste the extra time. Raise <code>-maxh</code> without raising <code>-t</code> and Slurm kills <code>mdrun</code> mid-write, losing the tail of the run.</p>', True))
+
+jobs += section('Check the quota, then submit', '<p>Home is shared across the whole lab, and a 500 ns trajectory is not small. Keep at least 20 GB free for the trajectory and its checkpoints. The allotment was 500 GiB on 15 December 2026, so read the total on the last line and subtract.</p>'
++ code('''# What the shared home is already using
+du -h --max-depth=1 "$HOME" 2>/dev/null | sort -h
+
+# Submit
+sbatch md_Protein_Name.sh
+
+# And again, once the run has started writing
+du -h --max-depth=1 "$HOME" 2>/dev/null | sort -h''')
++ '<p><code>sbatch</code> returns a job ID. That means the scheduler accepted the request, not that the job has started. See <a href="monitor.html">Watch. Learn. Improve.</a> for following it, and <a href="rules.html">House rules</a> on storage.</p>')
+
+jobs += section('Follow it, and pick it up again', code('''squeue --me
+scontrol show job JOB_ID | grep -E \'JobName|WorkDir|Reason\'
+sinfo -N -l | grep gpu''')
++ '<p>A job stuck at <code>PD</code> is not always just busy. Read the reason in brackets. <code>QOSMaxCpuPerJobLimit</code> means the request itself is outside a cap, and waiting will never clear it. See <a href="troubleshooting.html">Get unstuck</a>.</p>'
++ '<p>When it leaves the queue, check what it actually did.</p>'
++ code('''tail -20 md.log
+tail -50 slurm.JOB_ID.out
+tail -50 slurm.JOB_ID.err
+ls -lh md.xtc''')
++ '<p><code>Finished mdrun</code> in <code>md.log</code> is the only line that confirms the simulation completed. The <code>.err</code> file should be empty. A Slurm state of <code>COMPLETED</code> says the shell exited, nothing more.</p>'
++ '<p>If it stopped at 70 hours instead, resubmit the same script unchanged. Then copy the results home and analyse them, as <a href="analysis.html">Read the trajectory</a> sets out.</p>')
+
+add('jobs','Put your work in motion.','Build a readable Slurm script for your next experiment.',jobs,'Tools',keywords='script builder generator slurm sbatch gromacs mpi python training download partitions walltime gpu h100 h200 a100 v100 qos mail notification production checkpoint resume maxh apo holo nano quota squeue job script md_job.sh')
 
 monitor = section('Find your job in the queue', code('squeue --me\nsqueue --me --format="%.18i %.24j %.10T %.10M %.30R"') + '<p>On a shared account, this includes labmates’ jobs. Identify your run by job ID and the name you put in the script.</p>' + table(['State','Meaning','Next step'],[['<code>PD / PENDING</code>','Waiting for scheduling','Read the reason; pending does not necessarily mean broken.'],['<code>R / RUNNING</code>','Resources allocated; job running','Inspect application output and checkpoints.'],['<code>CG / COMPLETING</code>','Work is finishing / cleaning up','Wait for completion; then inspect accounting.']]))
 monitor += section('Read the reason, then the logs', code('scontrol show job JOB_ID\nsqueue --start -j JOB_ID\ntail -f yourname_job_JOB_ID.out\ntail -n 80 yourname_job_JOB_ID.err') + '<p>Replace the log filenames with those generated by your job. <strong>Ctrl+C stops watching tail; it does not stop the batch job.</strong> Start-time estimates can change. See <a href="troubleshooting.html">Troubleshooting</a> for pending reasons and common errors.</p>')
@@ -188,6 +286,514 @@ monitor += section('When a job disappears', '<p>A finished job leaves <code>sque
 monitor += section('Stop only the intended job', code('scontrol show job JOB_ID | grep -E \'JobName|WorkDir\'\nscancel JOB_ID') + note('Confirm the job is yours before cancelling it — the working directory tells you. On a shared account, cancelling by username stops the entire lab’s queue. See the <a href="rules.html">house rules</a>.',True))
 monitor += section('Make the next run better', '<p>Compare requested resources to actual usage. Adjust CPU count, memory headroom, and walltime using a representative benchmark. Save checkpoints and test the application’s resume procedure before long runs. Download important results and record the final job ID with your experiment.</p>')
 add('monitor','Watch. Learn. Improve.','Understand the queue, follow your logs, and close the loop on every run.',monitor,keywords='squeue scancel sacct seff tail logs job status pending running completed checkpoint')
+
+# ---------------------------------------------------------------------------
+# Molecular dynamics. Built from the lab's two GROMACS protocol documents of
+# December 2026: an apo protein run on AMBER99SB-ILDN with TIP3P, and a
+# protein-ligand complex on CHARMM36 (Feb 2026) with CGenFF 5.0 and SPC/E.
+# The account username, its absolute GROMACS path, and the name of the student
+# the documents were written for are replaced by placeholders throughout.
+# Where the guide departs from those documents, the departure is marked.
+# ---------------------------------------------------------------------------
+MD_REF = 'https://manual.gromacs.org/current/user-guide/mdp-options.html'
+
+prepare = section('Two tracks, one destination', '<p>Every simulation in the lab begins with a structure and ends at one binary file, <code>md.tpr</code>. What happens in between depends on what is in the box. An apo protein needs a protein topology and nothing else. A protein&ndash;ligand complex needs a parameterised ligand as well, and the ligand is where the work goes.</p><p>Both tracks meet again at the same three files: a topology, a solvated and neutral structure, and the groups the thermostat will use. From that point on the pipeline is identical, so this page splits only where it has to.</p>'
++ table(['Stage','Runs where','Why there'],[['Structure repair, parameterisation, box building','Your laptop','Interactive, and small. These tools finish in seconds.'],['Minimisation and equilibration','Either','Short enough for a laptop. Submit it to Slurm when the box is large.'],['Production MD','Sharanga, through Slurm','Days of GPU time. Never on the login node.'],['Trajectory analysis','Your laptop','Needs the trajectory and <code>md.tpr</code> side by side.']])
++ note('Install software on your own machine, not into the shared account. The <a href="rules.html">house rules</a> explain why, and what to do if you need something installed on the cluster.'))
+
+prepare += section('Choose the force field first', '<p>This is the one decision everything else follows from. The force field fixes the water model, and it fixes every cutoff in every <code>.mdp</code> file you will write. The lab runs two combinations.</p>'
++ table(['','Apo protein','Protein&ndash;ligand complex'],[['Force field','AMBER99SB-ILDN','CHARMM36 (Feb 2026) with CGenFF 5.0'],['Water model','TIP3P','SPC/E'],['<code>rcoulomb</code>, <code>rvdw</code>','1.0 nm','1.2 nm'],['Van der Waals treatment','<code>vdw-modifier = Potential-shift-Verlet</code>','<code>vdwtype = cutoff</code> with <code>vdw-modifier = force-switch</code> and <code>rvdw-switch = 1.0</code>'],['Dispersion correction','<code>DispCorr = EnerPres</code> in production','<code>DispCorr = no</code>'],['Ligand parameters','None needed','Generated by the CGenFF server, then cleaned into <code>unk.itp</code>']])
++ note('These cutoffs arrive with the force field. They are not a matter of taste. CHARMM36 was parameterised with the force-switch treatment and no dispersion correction, and AMBER99SB-ILDN was not. Copy the nonbonded block from one track into the other and the energetics change quietly, with no error anywhere.', True))
+
+prepare += section('Set up the local toolchain', '<p>Run this once. The virtual environment keeps PDBFixer and OpenMM away from the system Python, where an upgrade can break them.</p>'
++ code('''sudo apt update && sudo apt upgrade -y
+sudo apt install -y gromacs gromacs-data perl python3-pip python3-venv python3-full
+sudo apt install -y python3-matplotlib python3-numpy
+
+python3 -m venv ~/md_env
+source ~/md_env/bin/activate
+pip install --upgrade pip
+pip install openmm pdbfixer
+python -c "import openmm; print(openmm.__version__)"
+
+source /usr/share/gromacs/bin/GMXRC
+gmx --version''', 'On your laptop · Ubuntu or WSL, once')
++ '<p>The Ubuntu GROMACS package is fine for preparation. It is usually a CPU build, and it is not the build your production run uses. Check the cluster\u2019s own version with <code>gmx --version</code> there before you rely on a feature. See <a href="software.html">Set up your tools</a>.</p>')
+
+apo = '<h2>Apo protein: from PDB to topology</h2>'
+apo += step(1, 'Look at the structure before you trust it', '<p>A deposited structure is an experimental result, not a ready input. Find out what is in it, and what is missing from it, before anything else touches the file.</p>'
++ code('''head -50 protein.pdb
+grep -c '^ATOM' protein.pdb
+grep '^HETATM' protein.pdb
+grep '^REMARK 465' protein.pdb | head -30
+grep '^REMARK   2' protein.pdb''', 'On your laptop · in the project folder')
++ '<p><code>HETATM</code> lines are ligands, ions and crystallographic water. Decide what each one is for before you delete any of it. <code>REMARK 465</code> lists the residues the crystallographer could not see, and <code>REMARK 2</code> carries the resolution.</p>'
++ note('The lab protocol greps for lines beginning <code>MISSING</code>. No such record exists in the PDB format, so that command always returns nothing, which reads like good news. Missing residues live in <code>REMARK 465</code>, as above.', True))
+apo += step(2, 'Rebuild what the crystal could not see', '<p>PDBFixer adds back side-chain atoms that are absent from the deposited coordinates. Read what it reports before you accept it.</p>'
++ code('''python3 - <<'EOF'
+from pdbfixer import PDBFixer
+from openmm.app import PDBFile
+
+fixer = PDBFixer(filename='protein.pdb')
+fixer.findMissingResidues()
+fixer.findMissingAtoms()
+print('Missing residues:', fixer.missingResidues)
+print('Missing atoms:', fixer.missingAtoms)
+fixer.addMissingAtoms()
+fixer.removeHeterogens(True)        # True keeps crystallographic water
+with open('protein_fixed.pdb', 'w') as out:
+    PDBFile.writeFile(fixer.topology, fixer.positions, out)
+print('Wrote protein_fixed.pdb')
+EOF''', 'On your laptop · inside md_env')
++ '<p>Rebuilding a side chain is a repair. Rebuilding a whole loop is a modelling choice, and it belongs in your methods section. The two printed lines above tell you which of the two you are about to do.</p>'
++ '<p><code>removeHeterogens(True)</code> strips ligands and ions and keeps water. Hydrogens are not added here, and they do not need to be, because <code>pdb2gmx</code> rebuilds every one of them in step 5.</p>')
+apo += step(3, 'Keep only the records pdb2gmx needs', code('''grep -E '^(ATOM|TER|END)' protein_fixed.pdb > clean.pdb
+grep -c '^ATOM' clean.pdb
+grep -c '^TER' clean.pdb''')
++ '<p>Compare the atom count with the one from step 1. It should have risen, by the atoms PDBFixer added, and fallen by the heteroatoms you meant to drop. A number you cannot account for means something went wrong, and now is when it is cheap to find. Each <code>TER</code> marks the end of one chain.</p>')
+apo += step(4, 'Take the chain you actually study', '<p>Many structures hold several copies of the same protein. If you study one, keep one.</p>'
++ code('''awk 'substr($0,1,4)=="ATOM" && substr($0,22,1)=="A" || substr($0,1,3)=="TER"' clean.pdb > protein_A.pdb
+grep -c '^ATOM' protein_A.pdb''')
++ note('The lab protocol splits each line into whitespace-separated fields and tests <code>$5=="A"</code>. That holds until two columns run together. A four-character atom name, a residue number of 1000 or more, or a negative coordinate shifts every field after it, and atoms then vanish without a word. The chain identifier sits in column 22 of every valid PDB line, so read it by position, as above.', True))
+apo += step(5, 'Build the topology', code('''gmx pdb2gmx -f protein_A.pdb -o processed.gro -water tip3p -ff amber99sb-ildn -ignh
+head -2 processed.gro''')
++ '<p><code>-ignh</code> discards the hydrogens in the file and rebuilds them under the force field\u2019s own naming. That is why the atom count on line 2 is larger than the count you just measured.</p>'
++ '<p>Write down the total charge <code>pdb2gmx</code> prints. You will check it against the ions you add. The command also writes <code>posre.itp</code>, the protein position restraints, and <code>topol.top</code> already includes it.</p>')
+
+holo = '<h2>Protein&ndash;ligand complex: parameterise, then assemble</h2>'
+holo += step(1, 'Fetch the force field', code('''wget "https://mackerell.umaryland.edu/download.php?filename=CHARMM_ff_params_files/charmm36-feb2026_cgenff-5.0.ff.tgz" -O charmm36-feb2026_cgenff-5.0.ff.tgz
+tar -xzvf charmm36-feb2026_cgenff-5.0.ff.tgz
+ls -d charmm36*''')
++ '<p>The folder <code>charmm36-feb2026_cgenff-5.0.ff</code> has to sit in the working directory, because <code>topol.top</code> will include it by relative path.</p>'
++ '<p>You also need <code>sort_mol2_bonds.pl</code> for step 4. The lab protocol downloads it from a third-party GitHub mirror. Read any script before you run it, and prefer a copy that came with your own force-field download if there is one.</p>')
+holo += step(2, 'Split the complex', '<p>Check the ligand\u2019s residue name in PyMOL first. <code>UNK</code>, <code>UNL</code> and <code>LIG</code> are all common. This guide uses <code>UNK</code> throughout, so replace it everywhere if yours differs.</p>'
++ code('''grep '^HETATM' complex.pdb | grep UNK > ligand.pdb
+grep -c . ligand.pdb''')
++ '<p>Compare that count with the atom count PyMOL shows for the ligand. A bare <code>grep UNK</code> over the whole file also matches any other line carrying those three letters, which is the kind of error that only surfaces much later.</p>'
++ '<p>Then build the receptor. Open <code>complex.pdb</code> in UCSF Chimera or a text editor, delete the ligand residue, and save the protein alone as <code>receptor.pdb</code>.</p>')
+holo += step(3, 'Add hydrogens, then save as Mol2', '<p>Open <code>ligand.pdb</code> in Avogadro. Choose <strong>Build &rarr; Add Hydrogens</strong>, then <strong>File &rarr; Save As &rarr; SYBYL Mol2</strong>, and save it as <code>ligand.mol2</code>.</p><p>Crystal structures almost never carry ligand hydrogens, and CGenFF needs every one of them. Check the protonation state you have been given is the one you want at your pH, because Avogadro will not ask.</p>')
+holo += step(4, 'Sort the bonds, then unify the residue label', code('''perl sort_mol2_bonds.pl ligand.mol2 ligand_fix.mol2
+sed -i -E 's/0[[:space:]]+UNK0/1 UNK/g; s/1[[:space:]]+GLU1/1 UNK/g' ligand_fix.mol2
+grep -n 'UNK' ligand_fix.mol2 | head''')
++ '<p>Avogadro does not write the bond list in the order CGenFF expects, and the Perl script reorders it. It prints the atom and bond counts as it goes, so note both.</p>'
++ '<p>The <code>sed</code> line fixes a separate problem. A ligand with a glutamate-like tail, as folic acid and methotrexate both have, comes back split in two. Avogadro labels the body <code>UNK0</code> and the tail <code>GLU1</code>. CGenFF needs every atom in substructure 1 under one residue name.</p>'
++ '<p>Last, open the file and replace the placeholder molecule name on line 2, often <code>*****</code>, with <code>UNK</code>.</p>')
+holo += step(5, 'Parameterise on the CGenFF server', '<p>Log in, choose <strong>Upload Molecule</strong> and select <code>ligand_fix.mol2</code>. Run <strong>Process input</strong>, then <strong>Run CGenFF engine</strong>, then <strong>Convert to GROMACS</strong>. Extract the download into your working directory. It gives you <code>ligand_fix_gmx.pdb</code> and <code>ligand_fix_gmx.top</code>.</p>'
++ note('CGenFF returns a penalty score beside each assigned parameter. The score measures how close your molecule sits to the chemistry CGenFF was fitted against, and a high one means the analogy is weak. Read the penalties, and read the server\u2019s guidance on what counts as high, before you commit 500 ns of GPU time to them.', True))
+holo += step(6, 'Build the receptor topology', code('gmx pdb2gmx -f receptor.pdb -o protein_processed.gro -ignh -ter')
++ table(['Prompt','Choose'],[['Force field','CHARMM36'],['Water model','SPC/E'],['Start terminus','NH3+'],['End terminus','COO&minus;']])
++ note('Pick by name, never by number. Menu positions move between GROMACS versions, and the wrong force field here is a mistake you will not see again until the results look odd.')
++ '<p>Write down the total charge. The protein\u2019s charge and the ligand\u2019s charge together are what <code>genion</code> has to cancel.</p>')
+holo += step(7, 'Clean the ligand topology', '<p>The CGenFF topology is written as a standalone file. It has to become an include, which means everything <code>topol.top</code> already provides must come out of it.</p>'
++ code('''cp ligand_fix_gmx.top unk.itp
+grep -A 3 'moleculetype' unk.itp''')
++ '<p>Note the molecule name exactly as printed, capitals and all. CGenFF often calls it <code>Other</code>. That string has to reappear in <code>[ molecules ]</code> in step 9.</p>'
++ code('''sed -i 's|charmm36.ff|charmm36-feb2026_cgenff-5.0.ff|g' unk.itp
+sed -i '/forcefield\\.itp/d; /lig_ffbonded\\.itp/d; /spce\\.itp/d; /tip3p\\.itp/d; /ions\\.itp/d; /posre\\.itp/d' unk.itp
+sed -i '/\\[ system \\]/,$d' unk.itp
+
+# The test. This must print nothing at all.
+grep -n '#include\\|\\[ system \\]\\|\\[ molecules \\]' unk.itp''')
++ '<p>Leaving any of those includes in place defines the same thing twice, and <code>grompp</code> will say so. The last command is how you know you are finished.</p>')
+holo += step(8, 'Merge the coordinates', code('''gmx editconf -f ligand_fix_gmx.pdb -o unk.gro
+cp protein_processed.gro complex.gro''')
++ '<p>Note the ligand atom count <code>editconf</code> prints. Now open both <code>.gro</code> files in an editor. Copy every atom line out of <code>unk.gro</code>, which is all of it except the first two lines and the last. Paste it into <code>complex.gro</code> directly above its final box-vector line.</p>'
++ '<p>Then set line 2 of <code>complex.gro</code> to the protein count plus the ligand count. GROMACS refuses to read the file if that number is wrong, which here is exactly the behaviour you want.</p>')
+holo += step(9, 'Register the ligand in topol.top', code('cp charmm36.ff/lig_ffbonded.itp charmm36-feb2026_cgenff-5.0.ff/')
++ '<p>Then make three edits to <code>topol.top</code>, in this order.</p>'
++ code('''; 1) Immediately after the existing force-field include
+#include "./charmm36-feb2026_cgenff-5.0.ff/forcefield.itp"
+#include "./charmm36-feb2026_cgenff-5.0.ff/lig_ffbonded.itp"
+
+; 2) After the protein position restraints, before the water topology
+; Include ligand topology
+#include "unk.itp"
+
+; 3) At the very bottom
+[ molecules ]
+; name              count
+Protein_chain_A     1
+Other               1''', 'topol.top · three edits')
++ note('Two things have to agree here. The name under <code>[ molecules ]</code> must match what you found with <code>grep</code> in step 7, capitals included. The order of that list must match the order the molecules appear in <code>complex.gro</code>. Get the order wrong and <code>grompp</code> accepts the file while assigning the wrong atoms to the wrong molecule.', True))
+
+prepare += '<div class="tabs" role="group" aria-label="Simulation track"><button type="button" data-os="apo" aria-pressed="true">Apo protein</button><button type="button" data-os="holo" aria-pressed="false">Protein&ndash;ligand complex</button></div>'
+prepare += '<section data-os-panel="apo">' + apo + '</section>'
+prepare += '<section data-os-panel="holo" hidden>' + holo + '</section>'
+
+prepare += section('One box, filled and neutral', '<p>From here the two tracks run the same commands. The complex track feeds in <code>complex.gro</code>, and the apo track feeds in <code>processed.gro</code>.</p>'
++ code('''gmx editconf -f complex.gro -o newbox.gro -bt cubic -d 1.5 -c
+gmx solvate -cp newbox.gro -cs spc216.gro -p topol.top -o solv.gro
+tail -5 topol.top''')
++ '<p><code>-d 1.5</code> leaves 1.5 nm between the solute and the box edge, so the protein never meets its own periodic image inside a cutoff. <code>-c</code> centres it. Note the box vectors that <code>editconf</code> prints, because a later <code>mdrun</code> error will send you back to them.</p>'
++ '<p><code>spc216.gro</code> is a pre-equilibrated box of three-site water, and it is the right filler for SPC/E and TIP3P alike. The water model itself comes from the topology, which <code>pdb2gmx</code> wrote from your <code>-water</code> choice, not from this file. Confirm that <code>solvate</code> added a <code>SOL</code> line at the bottom of <code>topol.top</code>.</p>'
++ '<p>Ions come next. <code>genion</code> cannot read a topology directly, so it needs a <code>.tpr</code>, and a <code>.tpr</code> needs an <code>.mdp</code>. This one never runs, which is why plain cut-off electrostatics are enough in it.</p>'
++ code('''cat > ions.mdp << 'EOF'
+; ions.mdp. Exists only so grompp can build a .tpr for genion.
+integrator    = steep
+emtol         = 1000.0
+emstep        = 0.01
+nsteps        = 50000
+nstlist       = 1
+cutoff-scheme = Verlet
+coulombtype   = cutoff
+rcoulomb      = 1.0
+rvdw          = 1.0
+pbc           = xyz
+EOF
+
+gmx grompp -f ions.mdp -c solv.gro -p topol.top -o ions.tpr
+gmx genion -s ions.tpr -o solv_ions.gro -p topol.top -pname NA -nname CL -neutral''')
++ '<p>At the prompt, choose the solvent group by name, <code>SOL</code>, not by the number beside it. The numbers differ between systems.</p>'
++ note('Add <code>-conc 0.15</code> to bring the box to roughly physiological salt instead of bare neutrality. The lab\u2019s apo protocol does this, and its complex protocol does not. Either is defensible. Decide once, apply it to every run you intend to compare, and record which you chose.'))
+
+prepare += section('Check the arithmetic before you go on', '<p>Five numbers have travelled with you through this page. Reconcile them now, while the system is small and the commands are cheap to repeat.</p>'
++ table(['Number','Where it came from','What it has to satisfy'],[['Protein charge','<code>pdb2gmx</code>','Cancelled by the ions <code>genion</code> reports adding'],['Ligand atom count','<code>editconf</code> on the ligand','Added to line 2 of <code>complex.gro</code>'],['System atom count','Line 2 of the merged <code>.gro</code>','Protein atoms plus ligand atoms, exactly'],['Ligand molecule name','<code>grep -A 3 moleculetype unk.itp</code>','Appears verbatim under <code>[ molecules ]</code>'],['Net charge after ions','Ion counts in <code>topol.top</code>','Zero']])
++ '<p><code>gmx grompp</code> prints the system charge every time it runs. If it is not zero to within rounding, stop and find out why. A charged periodic box under PME is not a system with a small error in it. It is a different system.</p>'
++ '<p>Keep all five in the project README alongside the scripts, as <a href="files.html">Move your research</a> suggests. In six months they are the difference between a reproducible run and a plausible guess.</p>'
++ '<div class="hero-actions"><a class="button" href="equilibrate.html">Equilibrate the system &rarr;</a></div>')
+add('prepare','Build your system.','From a deposited structure to a solvated, neutral box, for an apo protein or a protein&ndash;ligand complex.',prepare,'Molecular dynamics',keywords='gromacs pdb2gmx editconf solvate genion pdbfixer cgenff charmm36 amber99sb-ildn tip3p spce mol2 avogadro ligand parameterisation topology itp apo holo complex force field water model box ions charge')
+
+MINIM_MDP = '''; minim.mdp. Nonbonded block is CHARMM36.
+integrator     = steep         ; steepest descent
+emtol          = 1000.0        ; stop once Fmax < 1000 kJ/mol/nm
+emstep         = 0.01          ; initial step size, nm
+nsteps         = 50000         ; an upper bound, not a target
+
+; Neighbour searching
+cutoff-scheme  = Verlet
+nstlist        = 1
+rlist          = 1.2
+
+; Electrostatics
+coulombtype    = PME
+rcoulomb       = 1.2
+pme-order      = 4
+fourierspacing = 0.16
+
+; Van der Waals
+vdwtype        = cutoff
+vdw-modifier   = force-switch
+rvdw-switch    = 1.0
+rvdw           = 1.2
+DispCorr       = no
+
+pbc            = xyz
+'''
+
+FF_SWAP = '''; Replaces the nonbonded block above for AMBER99SB-ILDN with TIP3P.
+; Use one or the other. Never both.
+rcoulomb       = 1.0
+rvdw           = 1.0
+vdwtype        = cutoff
+vdw-modifier   = Potential-shift-Verlet
+; rvdw-switch has no meaning here, so delete that line.
+; In production, use DispCorr = EnerPres instead of DispCorr = no.
+'''
+
+NVT_MDP = '''title                = NVT equilibration, 100 ps
+define               = -DPOSRES    ; restrain the solute
+
+; Run control
+integrator           = md          ; leap-frog
+dt                   = 0.002       ; 2 fs
+nsteps               = 50000       ; 50000 x 2 fs = 100 ps
+
+; Output
+nstxout              = 500
+nstvout              = 500
+nstenergy            = 500
+nstlog               = 500
+
+; Constraints
+continuation         = no          ; first dynamics of the run
+constraint-algorithm = lincs
+constraints          = h-bonds     ; what allows the 2 fs step
+lincs-iter           = 1
+lincs-order          = 4
+
+; Nonbonded, CHARMM36
+cutoff-scheme        = Verlet
+nstlist              = 10
+rlist                = 1.2
+coulombtype          = PME
+rcoulomb             = 1.2
+pme-order            = 4
+fourierspacing       = 0.16
+vdwtype              = cutoff
+vdw-modifier         = force-switch
+rvdw-switch          = 1.0
+rvdw                 = 1.2
+DispCorr             = no
+
+; Thermostat
+tcoupl               = V-rescale
+tc-grps              = Protein_lig Water_and_ions
+tau-t                = 0.1 0.1
+ref-t                = 300 300
+
+; Barostat
+pcoupl               = no          ; constant volume
+
+pbc                  = xyz
+
+; Starting velocities
+gen-vel              = yes
+gen-temp             = 300
+gen-seed             = -1
+'''
+
+NPT_MDP = '''title                = NPT equilibration, 100 ps
+define               = -DPOSRES
+
+integrator           = md
+dt                   = 0.002
+nsteps               = 50000       ; 100 ps
+
+nstxout              = 500
+nstvout              = 500
+nstenergy            = 500
+nstlog               = 500
+
+continuation         = yes         ; carries on from NVT
+constraint-algorithm = lincs
+constraints          = h-bonds
+lincs-iter           = 1
+lincs-order          = 4
+
+cutoff-scheme        = Verlet
+nstlist              = 10
+rlist                = 1.2
+coulombtype          = PME
+rcoulomb             = 1.2
+pme-order            = 4
+fourierspacing       = 0.16
+vdwtype              = cutoff
+vdw-modifier         = force-switch
+rvdw-switch          = 1.0
+rvdw                 = 1.2
+DispCorr             = no
+
+tcoupl               = V-rescale
+tc-grps              = Protein_lig Water_and_ions
+tau-t                = 0.1 0.1
+ref-t                = 300 300
+
+; Barostat on, box free to resize
+pcoupl               = C-rescale   ; stochastic cell rescaling
+pcoupltype           = isotropic
+tau-p                = 2.0
+ref-p                = 1.0
+compressibility      = 4.5e-5      ; water, bar^-1
+refcoord-scaling     = com         ; restraint references follow the box
+
+pbc                  = xyz
+
+gen-vel              = no          ; velocities come from nvt.cpt
+'''
+
+MD_MDP = '''title                = Production MD, 500 ns
+; No define line. Production runs without position restraints.
+
+integrator           = md
+dt                   = 0.002
+nsteps               = 250000000   ; 250,000,000 x 2 fs = 500 ns
+
+; Output. The .trr is suppressed on purpose.
+nstxout              = 0
+nstvout              = 0
+nstfout              = 0
+nstenergy            = 5000        ; every 10 ps
+nstlog               = 5000
+nstxout-compressed   = 5000        ; one .xtc frame every 10 ps
+compressed-x-grps    = System
+
+continuation         = yes
+constraint-algorithm = lincs
+constraints          = h-bonds
+lincs-iter           = 1
+lincs-order          = 4
+
+cutoff-scheme        = Verlet
+nstlist              = 10
+rlist                = 1.2
+coulombtype          = PME
+rcoulomb             = 1.2
+pme-order            = 4
+fourierspacing       = 0.16
+vdwtype              = cutoff
+vdw-modifier         = force-switch
+rvdw-switch          = 1.0
+rvdw                 = 1.2
+DispCorr             = no
+
+tcoupl               = V-rescale
+tc-grps              = Protein_lig Water_and_ions
+tau-t                = 0.1 0.1
+ref-t                = 300 300
+
+pcoupl               = Parrinello-Rahman
+pcoupltype           = isotropic
+tau-p                = 2.0
+ref-p                = 1.0
+compressibility      = 4.5e-5
+
+pbc                  = xyz
+
+gen-vel              = no          ; velocities come from npt.cpt
+'''
+
+equil = section('What each stage is for', '<p>Four stages stand between a built box and a trajectory worth analysing. None of them is optional, and none of them is where you save time.</p>'
++ table(['Stage','What it fixes','How you know it worked'],[['Minimisation','The steric clashes that building a system always leaves behind','Potential energy settles at a large negative value, and <code>Fmax</code> falls below <code>emtol</code>'],['NVT','The box is not at temperature yet','Temperature sits at <code>ref-t</code> with no drift'],['NPT','The box is the size you guessed, not the size it should be','Density reaches about 1000 kg m<sup>&minus;3</sup> and stops climbing'],['Production','Nothing. This is the only trajectory you analyse','It finished, and <code>md.log</code> says <code>Finished mdrun</code>']])
++ '<p>The <code>.mdp</code> files below are written for CHARMM36 with a ligand. Every one of them carries a nonbonded block that has to change for AMBER99SB-ILDN, and a <code>tc-grps</code> line that has to change for an apo system. Both changes are set out once, under minimisation, and they apply to all four files.</p>'
++ note('Every keyword here is documented in the <a href="' + MD_REF + '" target="_blank" rel="noopener">GROMACS mdp options reference</a>. When this guide and that reference disagree, the reference is right.'))
+
+equil += section('Energy minimisation', code(MINIM_MDP, 'minim.mdp · save in the project folder')
++ code('''gmx grompp -f minim.mdp -c solv_ions.gro -p topol.top -o em.tpr
+gmx mdrun -v -deffnm em
+
+echo 'Potential' | gmx energy -f em.edr -o potential.xvg
+tail -5 em.log''')
++ '<p>Read <code>em.log</code> rather than assuming. A minimisation that converged says so, and reports <code>Fmax</code> below <code>emtol</code>. One that stopped at <code>nsteps</code> did not converge, and starting dynamics on it is how a run dies in its first picosecond.</p>'
++ '<p><strong>For the apo track</strong>, swap the nonbonded block in every <code>.mdp</code> file on this page.</p>'
++ code(FF_SWAP, 'AMBER99SB-ILDN · the only nonbonded block that belongs')
++ '<p><strong>Also for the apo track</strong>, there is no ligand and so no merged group. Write <code>tc-grps = Protein Non-Protein</code> wherever this page shows <code>tc-grps = Protein_lig Water_and_ions</code>, and drop <code>-n index.ndx</code> from every command.</p>')
+
+equil += section('Index groups and position restraints', '<p>Position restraints hold the solute near its starting coordinates while the water settles around it. They are switched on by <code>define = -DPOSRES</code> in the equilibration files, and they are absent from production.</p>'
++ '<p>An apo protein needs nothing here. <code>pdb2gmx</code> wrote <code>posre.itp</code>, <code>topol.top</code> already includes it, and the default <code>Protein</code> and <code>Non-Protein</code> groups are all the thermostat wants. A complex needs two extra pieces of work.</p>'
++ step(1, 'Restrain the ligand too', '<p>Without this the solute is half restrained. The protein stays put and the ligand drifts out of the site during the very stage meant to keep it there.</p>'
++ code('''gmx make_ndx -f unk.gro -o index_unk.ndx
+#   at the prompt, select heavy atoms only, then quit:
+#     0 & ! a H*
+#     q
+
+gmx genrestr -f unk.gro -n index_unk.ndx -o posre_unk.itp -fc 1000 1000 1000''')
++ '<p>Restrain heavy atoms only. Hydrogens follow the atoms they are bonded to, and restraining them separately fights LINCS. The force constants are kJ mol<sup>&minus;1</sup> nm<sup>&minus;2</sup> in x, y and z.</p>'
++ '<p>Then add this block to <code>topol.top</code>, directly below <code>#include "unk.itp"</code>.</p>'
++ code('''; Ligand position restraints
+#ifdef POSRES
+#include "posre_unk.itp"
+#endif''', 'topol.top · below the ligand include'))
++ step(2, 'Build the thermostat groups', '<p>The protein and the ligand belong on one thermostat, and the solvent on another. Coupling a ligand to the solvent bath is a slow way to get a wrong temperature.</p>'
++ code('''gmx make_ndx -f em.gro -o index.ndx
+#   merge the protein with the ligand group, then quit:
+#     1 | 13
+#     q
+
+grep '\\[' index.ndx''')
++ note('Group numbers are not stable. The ligand is not always group 13. Read the list <code>make_ndx</code> prints, and then read the name it gives the merged group. It may well be <code>Protein_Other</code> rather than <code>Protein_lig</code>. Whatever it is, <code>tc-grps</code> has to spell it identically in all three <code>.mdp</code> files, or <code>grompp</code> stops with a group-not-found error.', True)))
+
+equil += section('NVT: bring it to temperature', code(NVT_MDP, 'nvt.mdp')
++ code('''gmx grompp -f nvt.mdp -c em.gro -r em.gro -p topol.top -n index.ndx -o nvt.tpr
+gmx mdrun -v -deffnm nvt
+
+gmx energy -f nvt.edr -o temperature.xvg   # choose Temperature''')
++ '<p><code>-r</code> supplies the reference coordinates the restraints pull towards. Here it is the same file as <code>-c</code>, and <code>grompp</code> will refuse to run without it. Temperature should reach <code>ref-t</code> quickly and then stay there. A steady climb or fall means the thermostat groups are wrong.</p>'
++ note('The lab\u2019s complex protocol runs 5000 steps, which is 10 ps. That is a smoke test, not equilibration. Use it once to prove the files parse and the groups exist, then run the 50000 steps above before you trust the box.', True))
+
+equil += section('NPT: let the box find its density', code(NPT_MDP, 'npt.mdp')
++ code('''gmx grompp -f npt.mdp -c nvt.gro -r nvt.gro -t nvt.cpt -p topol.top -n index.ndx -o npt.tpr
+gmx mdrun -v -deffnm npt
+
+gmx energy -f npt.edr -o pressure.xvg
+gmx energy -f npt.edr -o density.xvg
+gmx energy -f npt.edr -o volume.xvg''')
++ '<p><code>-t nvt.cpt</code> carries the velocities and the coupling state across, which is what <code>continuation = yes</code> and <code>gen-vel = no</code> expect to find.</p>'
++ '<p>Density is the number to watch. It should rise towards roughly 1000 kg m<sup>&minus;3</sup> and flatten. If it is still climbing at the end of the run, the box has not finished shrinking, and the run needs extending.</p>'
++ note('Instantaneous pressure in a box this size swings by hundreds of bar from one frame to the next. That is physics, not a fault, and it never settles. Only the running average means anything. The lab protocol asks you to extend the run if pressure is outside &plusmn;5 bar, which no finite box will ever satisfy. Judge the average instead, and judge the density first.', True)
++ '<p>To extend an NPT run that has not converged:</p>'
++ code('''gmx convert-tpr -s npt.tpr -extend 100 -o npt_extend.tpr
+gmx mdrun -deffnm npt -s npt_extend.tpr -cpi npt.cpt''')
++ note('<code>-extend</code> counts picoseconds. <code>-extend 100</code> adds 100 ps, not 100 ns. The lab protocol prints that command under a sentence asking for 100 ns, and elsewhere asks for 100 to 500 ns of NPT where 100 to 500 ps is what the stage needs. A thousandfold error in either direction is easy to copy and expensive to notice.', True)
++ '<p>One more difference worth keeping. This page uses <code>C-rescale</code> here and <code>Parrinello-Rahman</code> in production, following the complex protocol. The apo protocol uses Parrinello-Rahman for both. Parrinello-Rahman can oscillate when it starts on a box far from its equilibrium volume. That is exactly the box NPT begins with, so the split above is the safer habit.</p>')
+
+equil += section('Production: the only trajectory you analyse', code(MD_MDP, 'md.mdp')
++ '<p>Two output decisions in that file set how much disk your run costs, and both are easy to get wrong in the expensive direction.</p>'
++ table(['Run length','<code>nstxout-compressed</code>','One frame every','Frames written'],[['10 ns','500','1 ps','10,000'],['500 ns','5000','10 ps','50,000'],['1000 ns','5000','10 ps','100,000'],['1000 ns','50000','100 ps','10,000']])
++ '<p>Pick the interval from the motion you want to resolve, not from habit. A side-chain flip needs close frames. A domain motion does not. Home is shared, so a frame interval is a decision about everyone\u2019s quota as well as your own. See the <a href="rules.html">house rules</a> on storage.</p>'
++ note('Keep <code>nstxout = 0</code>. It suppresses the full-precision <code>.trr</code>, which for a solvated box over 500 ns runs into terabytes. The compressed <code>.xtc</code> carries everything the analyses on the next page need. <code>compressed-x-grps = System</code> keeps water in the file, which costs size but leaves solvent analysis possible later.')
++ '<p>Then build the run input. This is the last command of the preparation pipeline.</p>'
++ code('''gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -n index.ndx -o md.tpr
+ls -lh md.tpr''')
++ '<p><code>md.tpr</code> holds parameters, topology, coordinates and velocities in one binary file. Nothing else from your laptop is needed on the cluster.</p>')
+
+equil += section('Send it to Sharanga', '<p>Copy the run input across, then submit. Replace the placeholders as everywhere else in this guide.</p>'
++ code('scp -i ~/.ssh/sharanga md.tpr YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/', 'On your laptop · macOS / Linux / OpenSSH')
++ '<p>The destination folder has to exist first. <a href="files.html">Move your research</a> covers transfers in both directions, and Windows users will want the PSCP form there.</p>'
++ note('You can run minimisation and equilibration on the cluster instead, which is the better choice for a large box. Send <code>topol.top</code>, <code>solv_ions.gro</code>, <code>index.ndx</code> and the four <code>.mdp</code> files, then run the four <code>grompp</code> and <code>mdrun</code> pairs inside one job. Take the job script on <a href="jobs.html">Put your work in motion</a> and put the four pairs where its single <code>mdrun</code> line sits.')
++ '<div class="hero-actions"><a class="button" href="jobs.html">Build the job script &rarr;</a><a class="button secondary" href="analysis.html">Analyse the trajectory &rarr;</a></div>')
+add('equilibrate','Equilibrate, then launch.','Minimise, bring the box to temperature and density, and build the one file the cluster needs.',equil,'Molecular dynamics',keywords='mdp minim nvt npt production equilibration grompp mdrun posres position restraints genrestr make_ndx thermostat tc-grps barostat parrinello-rahman c-rescale density pressure temperature nstxout-compressed frames md.tpr checkpoint lincs')
+
+analysis = section('Bring the run home, and check it finished', '<p>Analysis happens on your laptop. It needs two files together: <code>md.xtc</code> for the coordinates, and <code>md.tpr</code> for the topology that says what those coordinates are. Neither is useful alone.</p>'
++ code('''# On the cluster, first. "Finished mdrun" is the only confirmation that counts.
+tail -20 md.log
+ls -lh md.xtc
+tail -50 slurm.JOB_ID.err''', 'On HPC · before you copy anything')
++ '<p>A Slurm state of <code>COMPLETED</code> only says the shell exited cleanly. It says nothing about the simulation. Check the log.</p>'
++ code('''scp -i ~/.ssh/sharanga YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/md.xtc ./
+scp -i ~/.ssh/sharanga YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/md.tpr ./
+scp -i ~/.ssh/sharanga YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/md.log ./
+scp -i ~/.ssh/sharanga YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/md.edr ./''', 'On your laptop')
++ note('Clear the folder from the shared account once you have verified the local copy, and only then. Home is shared and there is no undo. The <a href="rules.html">house rules</a> cover both halves of that sentence.'))
+
+analysis += section('Undo the periodic box, in the right order', '<p>Molecules in a periodic box get cut across the edge and jump from one side to the other. Neither is real, and both wreck every measurement below. Four passes of <code>trjconv</code> remove them. The order matters more than any single flag.</p>'
++ code('''# 1. Make molecules whole again              · choose System
+gmx trjconv -s md.tpr -f md.xtc     -o whole.xtc  -pbc whole
+
+# 2. Stop atoms jumping across the box        · choose System
+gmx trjconv -s md.tpr -f whole.xtc  -o nojump.xtc -pbc nojump
+
+# 3. Put the solute in the middle             · centre on Protein, output System
+gmx trjconv -s md.tpr -f nojump.xtc -o center.xtc -pbc mol -center
+
+# 4. Remove overall tumbling                  · fit on Backbone, output System
+gmx trjconv -s md.tpr -f center.xtc -o fit.xtc    -fit rot+trans''')
++ note('Both lab protocols centre before removing jumps. <code>-pbc nojump</code> works by comparing each frame with the one before it, so it has to see coordinates that have not already been shifted frame by frame. Run it second, as above. Keep the fit as a separate final pass, as above. GROMACS objects when <code>-fit</code> is combined with a <code>-pbc</code> option, and the two corrections do not belong in one pass in any case.', True)
++ '<p>The output group on that last pass is the decision that is painful to undo.</p>'
++ table(['Track','Output group for pass 4','Why'],[['Apo protein','<code>Protein</code>','Water and ions are not being analysed, and the file stays small'],['Protein&ndash;ligand','<code>System</code>','A protein-only trajectory has no ligand left in it to measure']])
++ note('Write <code>Protein</code> on a complex and every ligand measurement below becomes impossible. Re-running <code>trjconv</code> costs minutes. Re-running 500 ns costs three days of somebody\u2019s GPU allocation.', True))
+
+analysis += section('Stability: RMSD against time', code('''# Protein. Fit on Backbone, measure Backbone.
+gmx rms -s md.tpr -f fit.xtc -o rmsd_protein.xvg -tu ns''')
++ '<p>Fitting and measuring on the same group gives the backbone RMSD that is conventionally reported. Measuring <code>Protein</code> after fitting on <code>Backbone</code> answers a slightly different question, and includes side-chain motion.</p>'
++ '<p>One thing to state plainly whenever you report this number. The reference is the structure inside <code>md.tpr</code>, which is the end of NPT. It is not the deposited crystal structure.</p>'
++ code('''# Ligand. Fit on Backbone, measure the ligand group.
+gmx rms -s md.tpr -f fit.xtc -n index.ndx -o rmsd_ligand.xvg -tu ns''')
++ '<p>Fitting on the protein backbone and then measuring the ligand takes the protein\u2019s own tumbling out, and asks whether the ligand moved inside its site. A ligand that leaves the site appears here as a step, not as noise. If the ligand group is missing from the prompt, pass <code>-n index.ndx</code>, which still holds the groups you built for equilibration.</p>')
+
+analysis += section('Flexibility: RMSF per residue', code('''# Fit on Backbone, measure C-alpha.
+gmx rmsf -s md.tpr -f fit.xtc -o rmsf.xvg -res''')
++ '<p><code>-res</code> averages over each residue, so one C&alpha; gives one value and the plot reads against residue number. Termini and long loops always sit high, in every protein, and that is not a finding.</p>'
++ '<p>What is worth reporting is a change in the middle of the chain between two conditions, such as a mutant against wild type. Compare RMSF only between runs of the same length, fitted on the same group, and sampled at the same frame interval. Flexibility measured over 10 ns and flexibility measured over 500 ns are different quantities.</p>')
+
+analysis += section('Contacts: protein&ndash;ligand hydrogen bonds', code('''# First group Protein, second group the ligand.
+gmx hbond -s md.tpr -f fit.xtc -num hbonds_protein_ligand.xvg''')
++ '<p>The count is per frame, and it fluctuates. The useful figures are the average over the equilibrated part of the run and which residues the bonds involve, never the value in any single frame.</p>'
++ '<p>GROMACS decides a hydrogen bond on geometry, using a donor-acceptor distance and an angle cutoff. The number therefore depends on those cutoffs rather than on any energy, so quote the criteria alongside the count.</p>')
+
+analysis += section('Collective motion: principal component analysis', code('''# Both commands: choose C-alpha.
+gmx covar  -s md.tpr -f fit.xtc -o eigenval.xvg -v eigenvec.trr -av average.pdb
+gmx anaeig -v eigenvec.trr -s md.tpr -f fit.xtc -first 1 -last 2 -2d pca_2d.xvg''')
++ '<p><code>covar</code> builds the covariance matrix of the C&alpha; fluctuations and diagonalises it. <code>eigenval.xvg</code> reports how much of the total motion each component carries, and the first few usually carry most of it. <code>average.pdb</code> is the mean structure.</p>'
++ '<p><code>anaeig</code> then projects the trajectory onto the first two components. The resulting plot shows which conformational states the run visited, and whether it moved between them or sat in one.</p>'
++ note('PCA is unusually sensitive to fitting and to sampling. Project a trajectory fitted on the group you analyse, discard the unequilibrated start, and treat the first eigenvector of a short run with suspicion. Ten nanoseconds has not sampled enough for its principal components to describe the protein rather than the run.', True)
++ '<p>Some external tools want C&alpha; coordinates on their own, as a trajectory and a matching structure.</p>'
++ code('''gmx make_ndx -f md.tpr -o index_ca.ndx
+#   a CA
+#   q
+
+gmx trjconv -s md.tpr -f fit.xtc -n index_ca.ndx -o ca.xtc            # choose CA
+gmx trjconv -s md.tpr -f fit.xtc -n index_ca.ndx -o ca.pdb -dump 0    # choose CA''')
++ '<p>The <code>CA</code> group should hold exactly one atom per residue, so count the residues in your own protein and check that number. The lab protocol quotes 159, which is the residue count of the protein it was written for, not a value to verify against. The two files travel together: <code>ca.pdb</code> is the topology for <code>ca.xtc</code>.</p>')
+
+analysis += section('Reading the result honestly', '<ul>'
++ '<li>A flat RMSD is not proof of convergence. It shows the run stopped moving on the timescale you watched it.</li>'
++ '<li>Cut the trajectory before the plateau and say in your methods where you cut. Analysing the approach to equilibrium along with the equilibrium is how a drift becomes a finding.</li>'
++ '<li>One trajectory is one sample. Independent replicates with different seeds are the only way to separate a real difference from a lucky start.</li>'
++ '<li>Compare like with like. Same force field, same water model, same length, same fit group, same frame interval.</li>'
++ '<li>Keep <code>md.tpr</code>, the four <code>.mdp</code> files, the job ID and the GROMACS version beside every figure. A plot without them cannot be reproduced, including by you.</li>'
++ '</ul>'
++ '<p>Then close the loop on the compute side as well. <a href="monitor.html">Watch. Learn. Improve.</a> covers reading what the job actually used, which is how the next run gets a more honest resource request.</p>')
+add('analysis','Read the trajectory.','Correct the periodic box, then measure stability, flexibility, contacts and collective motion.',analysis,'Molecular dynamics',keywords='trjconv pbc whole nojump center fit rmsd rmsf hbond hydrogen bonds covar anaeig pca principal component eigenvector c-alpha xtc xvg trajectory analysis convergence replicates')
 
 faq = [
 ('Permission denied (publickey)','The server did not accept a usable key for that username. Check the approved username, selected private key, OpenSSH/PuTTY format, and public-key enrollment. A .pub file cannot authenticate as a private key. See <a href="access.html">Get connected</a>.'),
@@ -204,6 +810,12 @@ faq = [
 ('Disk quota exceeded or missing scratch files','Inspect <code>usertools quota info</code> and directory sizes. Archive needed results before removing files. Scratch is temporary and has no promised recovery. Ask the HPC team about lost home files; restoration is subject to policy and availability.'),
 ('My GPU is not visible to Python','Check that the job requested a GPU and is actually running inside its allocation, then inspect nvidia-smi there. Check the Python environment’s CUDA build and driver compatibility. A GPU request is necessary but is not sufficient to fix every CUDA configuration issue.'),
 ('COMPLETED, but the scientific result is missing','Check the application’s outputs, logs, exit codes, working directory, and expected checkpoint/result files. A shell can finish successfully even if an earlier command failed; the generated scripts use set -euo pipefail to surface many shell errors.'),
+('grompp: the number of coordinates does not match the topology','Two things have to agree. The atom count on line 2 of the merged <code>.gro</code> file must equal the protein atoms plus the ligand atoms, and the order of <code>[ molecules ]</code> in <code>topol.top</code> must match the order the molecules appear in the coordinate file. Recount both before you change anything else. See <a href="prepare.html">Build your system</a>.'),
+('grompp: residue UNK not found in the residue topology database','<code>pdb2gmx</code> only knows residues the force field defines, and a ligand is not one of them. Delete the ligand from the receptor file, parameterise it separately through CGenFF, and bring it in with <code>#include "unk.itp"</code>. Running <code>pdb2gmx</code> on the whole complex cannot work.'),
+('grompp: group Protein_lig not found in the index file','The name in <code>tc-grps</code> has to match a group in the index file exactly. <code>make_ndx</code> builds the merged name from the two groups it joined, so it is often <code>Protein_Other</code> rather than <code>Protein_lig</code>. Run <code>grep "\\[" index.ndx</code>, copy the name you actually see, and correct every <code>.mdp</code> file. Remember that an apo system wants <code>Protein Non-Protein</code> and no index file at all.'),
+('grompp: the system has a non-zero total charge','<code>genion</code> did not cancel the charge, usually because the solvent group was chosen by a number that meant something else, or because a charged ligand was added after the ions. Compare the charge <code>pdb2gmx</code> printed with the ion counts at the bottom of <code>topol.top</code>. A charged box under PME is not a small error; it is a different system.'),
+('LINCS warnings, or the run explodes in its first picoseconds','Usually the minimisation did not converge, or the nonbonded block does not match the force field. Confirm that <code>em.log</code> reports <code>Fmax</code> below <code>emtol</code>, and that CHARMM36 cutoffs have not been pasted into an AMBER run or the reverse. Starting production from an unequilibrated box does the same thing.'),
+('mdrun: there is no domain decomposition for the requested ranks','Each domain has to be at least as wide as the longest cutoff, so a small box and many ranks cannot be combined. Compare the box vectors <code>gmx editconf</code> printed with <code>rvdw</code> and <code>rcoulomb</code>. Rebuild with a larger <code>-d</code>, or request fewer ranks. Thread-MPI GROMACS on one GPU wants one task.'),
 ]
 trouble = '<p>Start with the exact job ID, scheduler state, and error log. These explain more than a screenshot of an empty queue.</p><div class="faq">' + ''.join(f'<details><summary>{q}</summary><div><p>{a}</p></div></details>' for q,a in faq) + '</div>'
 trouble += section('Bring useful details when asking for help', '<p>Share the job ID, partition, node name if known, batch script, software versions, and relevant error lines. Remove credentials and private research data from any public issue. Coordinate shared-account questions with your supervisor; contact <a href="mailto:hpc@hyderabad.bits-pilani.ac.in">the HPC team</a> for facility issues.</p>')
@@ -226,18 +838,28 @@ COMMANDS = [
 ('Inspect final state and memory','Jobs','sacct -j JOB_ID --format=JobID,State,ExitCode,Elapsed,MaxRSS','HPC · inspect step rows for memory usage.'),
 ('Review resource efficiency','Jobs','seff JOB_ID','HPC · where this tool is installed.'),
 ('Cancel a single job','Jobs','scancel JOB_ID','HPC · verify that this is your own job first.'),
+('Build a protein topology','MD','gmx pdb2gmx -f protein_A.pdb -o processed.gro -water tip3p -ff amber99sb-ildn -ignh','Laptop · note the total charge it prints.'),
+('Centre the solute in a box','MD','gmx editconf -f complex.gro -o newbox.gro -bt cubic -d 1.5 -c','Laptop · 1.5 nm from solute to box edge.'),
+('Fill the box with water','MD','gmx solvate -cp newbox.gro -cs spc216.gro -p topol.top -o solv.gro','Laptop · updates topol.top with the SOL count.'),
+('Neutralise with ions','MD','gmx genion -s ions.tpr -o solv_ions.gro -p topol.top -pname NA -nname CL -neutral','Laptop · choose the SOL group by name, not number.'),
+('Build the production run input','MD','gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -n index.ndx -o md.tpr','Laptop · md.tpr is all the cluster needs.'),
+('Confirm a run finished','MD','tail -20 md.log','HPC · look for "Finished mdrun".'),
+('Make molecules whole again','MD','gmx trjconv -s md.tpr -f md.xtc -o whole.xtc -pbc whole','Laptop · first of four PBC passes.'),
+('Measure backbone RMSD','MD','gmx rms -s md.tpr -f fit.xtc -o rmsd_protein.xvg -tu ns','Laptop · fit and measure on Backbone.'),
+('Measure per-residue RMSF','MD','gmx rmsf -s md.tpr -f fit.xtc -o rmsf.xvg -res','Laptop · choose C-alpha at the prompt.'),
+('Count protein-ligand hydrogen bonds','MD','gmx hbond -s md.tpr -f fit.xtc -num hbonds_protein_ligand.xvg','Laptop · Protein first, ligand second.'),
 ]
-reference = '<p>Replace uppercase placeholders before running commands. Copy buttons copy the command only. Read the location note: laptop and HPC terminals serve different roles.</p><label for="command-search" class="code-label">FILTER COMMANDS</label><input class="command-search" type="search" id="command-search" placeholder="Try: upload, quota, pending, memory…"><div class="command-filters" role="group" aria-label="Command category">' + ''.join(f'<button class="filter" type="button" data-filter="{c}" aria-pressed="{str(c=="All").lower()}">{c}</button>' for c in ['All','Access','Files','Resources','Software','Jobs']) + '</div><p id="command-count" class="code-label" role="status"></p><div id="commands">' + ''.join(f'<article class="command-card" data-category="{cat}"><div><h3>{title}</h3><p>{desc}</p><span class="tag">{cat}</span></div>{code(cmd,"")}</article>' for title,cat,cmd,desc in COMMANDS) + '</div><p id="command-empty" hidden>No commands match. Try a broader search or another category.</p>'
+reference = '<p>Replace uppercase placeholders before running commands. Copy buttons copy the command only. Read the location note: laptop and HPC terminals serve different roles.</p><label for="command-search" class="code-label">FILTER COMMANDS</label><input class="command-search" type="search" id="command-search" placeholder="Try: upload, quota, pending, memory…"><div class="command-filters" role="group" aria-label="Command category">' + ''.join(f'<button class="filter" type="button" data-filter="{c}" aria-pressed="{str(c=="All").lower()}">{c}</button>' for c in ['All','Access','Files','Resources','Software','Jobs','MD']) + '</div><p id="command-count" class="code-label" role="status"></p><div id="commands">' + ''.join(f'<article class="command-card" data-category="{cat}"><div><h3>{title}</h3><p>{desc}</p><span class="tag">{cat}</span></div>{code(cmd,"")}</article>' for title,cat,cmd,desc in COMMANDS) + '</div><p id="command-empty" hidden>No commands match. Try a broader search or another category.</p>'
 add('reference','The useful bits, within reach.','A searchable command cheat sheet for everyday research computing.',reference,'Tools',keywords='commands cheat sheet reference copy quick search')
 
 about = section('A compute guide for the ESB Lab', '<p>This guide is for members of the <a href="https://sites.google.com/view/evosysbiophysics/home">Evolutionary Systems Biophysics / Chowdhury Lab</a> at BITS Pilani, Hyderabad Campus. It brings the lab’s onboarding workflow together with practical guidance for Sharanga.</p><p>This is a lab learning resource. The HPC team’s current documentation and your account’s actual scheduler settings take precedence over examples here.</p>')
-about += section('Where the guidance comes from', table(['Source','How it informed this guide'],[['<a href="https://sharanga.hpc.bits-hyderabad.ac.in/docs/faq/">Official Sharanga FAQ</a>','Cross-checked accounts, login, storage, and job scheduling online on 14 December 2026.'],['<a href="https://slurm.schedmd.com/sbatch.html">SchedMD · sbatch documentation</a>','Reference for batch directives, resource requests, output paths, and script parsing.']]))
+about += section('Where the guidance comes from', table(['Source','How it informed this guide'],[['<a href="https://sharanga.hpc.bits-hyderabad.ac.in/docs/faq/">Official Sharanga FAQ</a>','Cross-checked accounts, login, storage, and job scheduling online on 14 December 2026.'],['<a href="https://slurm.schedmd.com/sbatch.html">SchedMD · sbatch documentation</a>','Reference for batch directives, resource requests, output paths, and script parsing.'],['Lab GROMACS protocol documents, December 2026','Two internal walkthroughs supplied for this guide, one for an apo protein on AMBER99SB-ILDN and one for a protein&ndash;ligand complex on CHARMM36 with CGenFF. The commands, parameters and force-field choices on the three molecular dynamics pages come from them. Where this guide departs from them, the departure is marked on the page.'],['<a href="https://manual.gromacs.org/current/user-guide/mdp-options.html">GROMACS · mdp options</a>','Linked from the molecular dynamics pages as the authority for any simulation parameter shown here.']]))
 about += section('A note on freshness', '<p>Operating-system, software-version, and hardware examples here age quickly, and this guide does not treat them as a current inventory. Use <code>sinfo</code>, <code>scontrol show partition</code>, and the HPC team to verify present-day limits and access.</p>')
-about += section('Your privacy and access material', '<p>This site has no login, analytics, cookies, remote fonts, or key-upload form. It does not connect to Sharanga. Search and script generation run in your browser. The first-run checklist uses local browser storage; Reset clears that checklist. Other inputs are not saved by this site.</p><p>The hosting service can process ordinary web request metadata under its own policy. Clipboard access happens only when you press Copy. Script downloads contain the information you entered; check their contents before sharing them.</p><p>Private keys, public-key files, access archives, and the source PDFs are excluded from this project and its deployment. Arrange access privately with the lab. Do not put keys into GitHub issues.</p>')
+about += section('Your privacy and access material', '<p>This site has no login, analytics, cookies, remote fonts, or key-upload form. It does not connect to Sharanga. Search and script generation run in your browser. The first-run checklist uses local browser storage; Reset clears that checklist. Other inputs are not saved by this site.</p><p>The hosting service can process ordinary web request metadata under its own policy. Clipboard access happens only when you press Copy. Script downloads contain the information you entered; check their contents before sharing them.</p><p>Private keys, public-key files, access archives, and the source PDFs are excluded from this project and its deployment. Arrange access privately with the lab. Do not put keys into GitHub issues.</p><p>The same applies to the source documents behind the molecular dynamics pages. Those protocols were written against one account, and they carried its username, its absolute GROMACS install path, and the name of the student they were prepared for. All three are replaced here by the placeholders used elsewhere in this guide. A build check fails if that username reappears in any published file.</p>')
 about += section('Help keep the guide useful', '<p>When a command or cluster policy changes, update the guide with the source and verification date. Keep screenshots and examples free of credentials and unpublished data. The lab logo was supplied for this project and remains the lab’s branding.</p>')
 add('about','Built for the way we research.','Sources, scope, privacy, and keeping this guide useful.',about,'Tools',keywords='about sources privacy credits policies documentation lab')
 
-NAV = [('rules','§','House rules'),('start','00','Your first job'),('access','01','Get connected'),('files','02','Move files & storage'),('resources','03','CPU & GPU resources'),('software','04','Software & environments'),('jobs','↗','Job script builder'),('monitor','05','Monitor your jobs'),('troubleshooting','?','Troubleshooting'),('reference','⌘','Command cheat sheet'),('about','◇','About this guide')]
+NAV = [('rules','§','House rules'),('start','00','Your first job'),('access','01','Get connected'),('files','02','Move files & storage'),('resources','03','CPU & GPU resources'),('software','04','Software & environments'),('jobs','↗','Job script builder'),('monitor','05','Monitor your jobs'),('prepare','06','Build your system'),('equilibrate','07','Equilibrate & launch'),('analysis','08','Read the trajectory'),('troubleshooting','?','Troubleshooting'),('reference','⌘','Command cheat sheet'),('about','◇','About this guide')]
 
 for page in PAGES:
     slug = page['slug']
@@ -245,12 +867,13 @@ for page in PAGES:
     for s, icon, label in NAV:
         if s == 'rules': nav += '<p class="nav-heading">SHARED ACCOUNT</p>'
         if s == 'start': nav += '<p class="nav-heading">THE COMPUTE GUIDE</p>'
+        if s == 'prepare': nav += '<p class="nav-heading tools">MOLECULAR DYNAMICS</p>'
         if s == 'troubleshooting': nav += '<p class="nav-heading tools">KEEP CLOSE</p>'
         current = ' aria-current="page"' if s == slug else ''
         nav += f'<a class="nav-link" href="{s}.html"{current}><span aria-hidden="true">{icon}</span>{label}</a>'
     header = '' if slug == 'index' else f'<header class="page-header"><p class="eyebrow">ESB Lab / {page["group"]}</p><h1>{page["title"]}</h1><p class="lead">{page["desc"]}</p></header>'
     pager = ''
-    path = ['rules','start','access','files','resources','software','jobs','monitor','troubleshooting','reference','about']
+    path = ['rules','start','access','files','resources','software','jobs','monitor','prepare','equilibrate','analysis','troubleshooting','reference','about']
     if slug in path:
         i = path.index(slug)
         previous = path[i-1] if i else 'index'
@@ -278,6 +901,8 @@ search = []
 for p in PAGES:
     parser=Text(); parser.feed(p['body'])
     search.append(dict(url=p['slug']+'.html',title=p['title'],desc=p['desc'],text=' '.join(parser.parts)+' '+p['keywords']))
+# The downloadable copy of the job script is the same string the page displays.
+(SITE / 'assets/md_job.sh').write_text(MD_JOB)
 (SITE / 'assets/search-data.js').write_text('window.ESB_SEARCH = '+json.dumps(search,ensure_ascii=False)+';\n')
 (SITE / '404.html').write_text('''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found · ESB Lab</title><body style="font:18px/1.6 system-ui;padding:10vh 10vw;color:#18333c;background:#f8f8f2"><p>ESB LAB / HPC COMPUTE GUIDE</p><h1>This path needs a new direction.</h1><p>The page you requested could not be found.</p><p><a href="/hpc/">Return to the compute guide →</a></p></body></html>''')
 print(f'Built {len(PAGES)} guide pages, search index, and 404 page in {SITE}')

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#18333c"><meta name="description" content="Minimise, bring the box to temperature and density, and build the one file the cluster needs."><title>Equilibrate, then launch. · ESB Lab HPC Compute Guide</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"><script src="assets/search-data.js" defer></script><script src="assets/app.js" defer></script></head>
+<body data-page="equilibrate"><a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar" id="sidebar"><a class="brand" href="index.html"><span class="brand-mark">ESB</span><span><strong>HPC Guide</strong><small>Chowdhury Lab</small></span></a><nav aria-label="Main navigation"><p class="nav-heading">SHARED ACCOUNT</p><a class="nav-link" href="rules.html"><span aria-hidden="true">§</span>House rules</a><p class="nav-heading">THE COMPUTE GUIDE</p><a class="nav-link" href="start.html"><span aria-hidden="true">00</span>Your first job</a><a class="nav-link" href="access.html"><span aria-hidden="true">01</span>Get connected</a><a class="nav-link" href="files.html"><span aria-hidden="true">02</span>Move files & storage</a><a class="nav-link" href="resources.html"><span aria-hidden="true">03</span>CPU & GPU resources</a><a class="nav-link" href="software.html"><span aria-hidden="true">04</span>Software & environments</a><a class="nav-link" href="jobs.html"><span aria-hidden="true">↗</span>Job script builder</a><a class="nav-link" href="monitor.html"><span aria-hidden="true">05</span>Monitor your jobs</a><p class="nav-heading tools">MOLECULAR DYNAMICS</p><a class="nav-link" href="prepare.html"><span aria-hidden="true">06</span>Build your system</a><a class="nav-link" href="equilibrate.html" aria-current="page"><span aria-hidden="true">07</span>Equilibrate & launch</a><a class="nav-link" href="analysis.html"><span aria-hidden="true">08</span>Read the trajectory</a><p class="nav-heading tools">KEEP CLOSE</p><a class="nav-link" href="troubleshooting.html"><span aria-hidden="true">?</span>Troubleshooting</a><a class="nav-link" href="reference.html"><span aria-hidden="true">⌘</span>Command cheat sheet</a><a class="nav-link" href="about.html"><span aria-hidden="true">◇</span>About this guide</a></nav><div class="sidebar-bottom"><span class="cluster-mark"></span>SHARANGA / BITS HYDERABAD<a href="https://sharanga.hpc.bits-hyderabad.ac.in/docs/faq/" target="_blank" rel="noopener">Official HPC documentation ↗</a><a href="https://danmuzata.github.io/resources.html">← Back to Resources</a></div></aside>
+<div class="site-body"><header class="topbar"><button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button><div class="breadcrumb">ESB Lab <b>/ Equilibrate & launch</b></div><div class="top-actions"><button class="search-trigger" type="button"><span>⌕ &nbsp; Search the guide</span><kbd>/</kbd></button><a href="https://sites.google.com/view/evosysbiophysics/home" target="_blank" rel="noopener">Lab website ↗</a></div></header>
+<main class="content" id="main" tabindex="-1"><header class="page-header"><p class="eyebrow">ESB Lab / Molecular dynamics</p><h1>Equilibrate, then launch.</h1><p class="lead">Minimise, bring the box to temperature and density, and build the one file the cluster needs.</p></header><div class="reading"><section><h2>What each stage is for</h2><p>Four stages stand between a built box and a trajectory worth analysing. None of them is optional, and none of them is where you save time.</p><div class="table-wrap"><table><thead><tr><th scope="col">Stage</th><th scope="col">What it fixes</th><th scope="col">How you know it worked</th></tr></thead><tbody><tr><td>Minimisation</td><td>The steric clashes that building a system always leaves behind</td><td>Potential energy settles at a large negative value, and <code>Fmax</code> falls below <code>emtol</code></td></tr><tr><td>NVT</td><td>The box is not at temperature yet</td><td>Temperature sits at <code>ref-t</code> with no drift</td></tr><tr><td>NPT</td><td>The box is the size you guessed, not the size it should be</td><td>Density reaches about 1000 kg m<sup>&minus;3</sup> and stops climbing</td></tr><tr><td>Production</td><td>Nothing. This is the only trajectory you analyse</td><td>It finished, and <code>md.log</code> says <code>Finished mdrun</code></td></tr></tbody></table></div><p>The <code>.mdp</code> files below are written for CHARMM36 with a ligand. Every one of them carries a nonbonded block that has to change for AMBER99SB-ILDN, and a <code>tc-grps</code> line that has to change for an apo system. Both changes are set out once, under minimisation, and they apply to all four files.</p><div class="note">Every keyword here is documented in the <a href="https://manual.gromacs.org/current/user-guide/mdp-options.html" target="_blank" rel="noopener">GROMACS mdp options reference</a>. When this guide and that reference disagree, the reference is right.</div></section><section><h2>Energy minimisation</h2><div class="codebox"><div class="code-label">minim.mdp · save in the project folder</div><pre>; minim.mdp. Nonbonded block is CHARMM36.
+integrator     = steep         ; steepest descent
+emtol          = 1000.0        ; stop once Fmax &lt; 1000 kJ/mol/nm
+emstep         = 0.01          ; initial step size, nm
+nsteps         = 50000         ; an upper bound, not a target
+
+; Neighbour searching
+cutoff-scheme  = Verlet
+nstlist        = 1
+rlist          = 1.2
+
+; Electrostatics
+coulombtype    = PME
+rcoulomb       = 1.2
+pme-order      = 4
+fourierspacing = 0.16
+
+; Van der Waals
+vdwtype        = cutoff
+vdw-modifier   = force-switch
+rvdw-switch    = 1.0
+rvdw           = 1.2
+DispCorr       = no
+
+pbc            = xyz</pre></div><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx grompp -f minim.mdp -c solv_ions.gro -p topol.top -o em.tpr
+gmx mdrun -v -deffnm em
+
+echo &#x27;Potential&#x27; | gmx energy -f em.edr -o potential.xvg
+tail -5 em.log</pre></div><p>Read <code>em.log</code> rather than assuming. A minimisation that converged says so, and reports <code>Fmax</code> below <code>emtol</code>. One that stopped at <code>nsteps</code> did not converge, and starting dynamics on it is how a run dies in its first picosecond.</p><p><strong>For the apo track</strong>, swap the nonbonded block in every <code>.mdp</code> file on this page.</p><div class="codebox"><div class="code-label">AMBER99SB-ILDN · the only nonbonded block that belongs</div><pre>; Replaces the nonbonded block above for AMBER99SB-ILDN with TIP3P.
+; Use one or the other. Never both.
+rcoulomb       = 1.0
+rvdw           = 1.0
+vdwtype        = cutoff
+vdw-modifier   = Potential-shift-Verlet
+; rvdw-switch has no meaning here, so delete that line.
+; In production, use DispCorr = EnerPres instead of DispCorr = no.</pre></div><p><strong>Also for the apo track</strong>, there is no ligand and so no merged group. Write <code>tc-grps = Protein Non-Protein</code> wherever this page shows <code>tc-grps = Protein_lig Water_and_ions</code>, and drop <code>-n index.ndx</code> from every command.</p></section><section><h2>Index groups and position restraints</h2><p>Position restraints hold the solute near its starting coordinates while the water settles around it. They are switched on by <code>define = -DPOSRES</code> in the equilibration files, and they are absent from production.</p><p>An apo protein needs nothing here. <code>pdb2gmx</code> wrote <code>posre.itp</code>, <code>topol.top</code> already includes it, and the default <code>Protein</code> and <code>Non-Protein</code> groups are all the thermostat wants. A complex needs two extra pieces of work.</p><div class="step"><span class="step-index">01</span><div><h3>Restrain the ligand too</h3><p>Without this the solute is half restrained. The protein stays put and the ligand drifts out of the site during the very stage meant to keep it there.</p><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx make_ndx -f unk.gro -o index_unk.ndx
+#   at the prompt, select heavy atoms only, then quit:
+#     0 &amp; ! a H*
+#     q
+
+gmx genrestr -f unk.gro -n index_unk.ndx -o posre_unk.itp -fc 1000 1000 1000</pre></div><p>Restrain heavy atoms only. Hydrogens follow the atoms they are bonded to, and restraining them separately fights LINCS. The force constants are kJ mol<sup>&minus;1</sup> nm<sup>&minus;2</sup> in x, y and z.</p><p>Then add this block to <code>topol.top</code>, directly below <code>#include "unk.itp"</code>.</p><div class="codebox"><div class="code-label">topol.top · below the ligand include</div><pre>; Ligand position restraints
+#ifdef POSRES
+#include &quot;posre_unk.itp&quot;
+#endif</pre></div></div></div><div class="step"><span class="step-index">02</span><div><h3>Build the thermostat groups</h3><p>The protein and the ligand belong on one thermostat, and the solvent on another. Coupling a ligand to the solvent bath is a slow way to get a wrong temperature.</p><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx make_ndx -f em.gro -o index.ndx
+#   merge the protein with the ligand group, then quit:
+#     1 | 13
+#     q
+
+grep &#x27;\[&#x27; index.ndx</pre></div><div class="note warning">Group numbers are not stable. The ligand is not always group 13. Read the list <code>make_ndx</code> prints, and then read the name it gives the merged group. It may well be <code>Protein_Other</code> rather than <code>Protein_lig</code>. Whatever it is, <code>tc-grps</code> has to spell it identically in all three <code>.mdp</code> files, or <code>grompp</code> stops with a group-not-found error.</div></div></div></section><section><h2>NVT: bring it to temperature</h2><div class="codebox"><div class="code-label">nvt.mdp</div><pre>title                = NVT equilibration, 100 ps
+define               = -DPOSRES    ; restrain the solute
+
+; Run control
+integrator           = md          ; leap-frog
+dt                   = 0.002       ; 2 fs
+nsteps               = 50000       ; 50000 x 2 fs = 100 ps
+
+; Output
+nstxout              = 500
+nstvout              = 500
+nstenergy            = 500
+nstlog               = 500
+
+; Constraints
+continuation         = no          ; first dynamics of the run
+constraint-algorithm = lincs
+constraints          = h-bonds     ; what allows the 2 fs step
+lincs-iter           = 1
+lincs-order          = 4
+
+; Nonbonded, CHARMM36
+cutoff-scheme        = Verlet
+nstlist              = 10
+rlist                = 1.2
+coulombtype          = PME
+rcoulomb             = 1.2
+pme-order            = 4
+fourierspacing       = 0.16
+vdwtype              = cutoff
+vdw-modifier         = force-switch
+rvdw-switch          = 1.0
+rvdw                 = 1.2
+DispCorr             = no
+
+; Thermostat
+tcoupl               = V-rescale
+tc-grps              = Protein_lig Water_and_ions
+tau-t                = 0.1 0.1
+ref-t                = 300 300
+
+; Barostat
+pcoupl               = no          ; constant volume
+
+pbc                  = xyz
+
+; Starting velocities
+gen-vel              = yes
+gen-temp             = 300
+gen-seed             = -1</pre></div><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx grompp -f nvt.mdp -c em.gro -r em.gro -p topol.top -n index.ndx -o nvt.tpr
+gmx mdrun -v -deffnm nvt
+
+gmx energy -f nvt.edr -o temperature.xvg   # choose Temperature</pre></div><p><code>-r</code> supplies the reference coordinates the restraints pull towards. Here it is the same file as <code>-c</code>, and <code>grompp</code> will refuse to run without it. Temperature should reach <code>ref-t</code> quickly and then stay there. A steady climb or fall means the thermostat groups are wrong.</p><div class="note warning">The lab’s complex protocol runs 5000 steps, which is 10 ps. That is a smoke test, not equilibration. Use it once to prove the files parse and the groups exist, then run the 50000 steps above before you trust the box.</div></section><section><h2>NPT: let the box find its density</h2><div class="codebox"><div class="code-label">npt.mdp</div><pre>title                = NPT equilibration, 100 ps
+define               = -DPOSRES
+
+integrator           = md
+dt                   = 0.002
+nsteps               = 50000       ; 100 ps
+
+nstxout              = 500
+nstvout              = 500
+nstenergy            = 500
+nstlog               = 500
+
+continuation         = yes         ; carries on from NVT
+constraint-algorithm = lincs
+constraints          = h-bonds
+lincs-iter           = 1
+lincs-order          = 4
+
+cutoff-scheme        = Verlet
+nstlist              = 10
+rlist                = 1.2
+coulombtype          = PME
+rcoulomb             = 1.2
+pme-order            = 4
+fourierspacing       = 0.16
+vdwtype              = cutoff
+vdw-modifier         = force-switch
+rvdw-switch          = 1.0
+rvdw                 = 1.2
+DispCorr             = no
+
+tcoupl               = V-rescale
+tc-grps              = Protein_lig Water_and_ions
+tau-t                = 0.1 0.1
+ref-t                = 300 300
+
+; Barostat on, box free to resize
+pcoupl               = C-rescale   ; stochastic cell rescaling
+pcoupltype           = isotropic
+tau-p                = 2.0
+ref-p                = 1.0
+compressibility      = 4.5e-5      ; water, bar^-1
+refcoord-scaling     = com         ; restraint references follow the box
+
+pbc                  = xyz
+
+gen-vel              = no          ; velocities come from nvt.cpt</pre></div><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx grompp -f npt.mdp -c nvt.gro -r nvt.gro -t nvt.cpt -p topol.top -n index.ndx -o npt.tpr
+gmx mdrun -v -deffnm npt
+
+gmx energy -f npt.edr -o pressure.xvg
+gmx energy -f npt.edr -o density.xvg
+gmx energy -f npt.edr -o volume.xvg</pre></div><p><code>-t nvt.cpt</code> carries the velocities and the coupling state across, which is what <code>continuation = yes</code> and <code>gen-vel = no</code> expect to find.</p><p>Density is the number to watch. It should rise towards roughly 1000 kg m<sup>&minus;3</sup> and flatten. If it is still climbing at the end of the run, the box has not finished shrinking, and the run needs extending.</p><div class="note warning">Instantaneous pressure in a box this size swings by hundreds of bar from one frame to the next. That is physics, not a fault, and it never settles. Only the running average means anything. The lab protocol asks you to extend the run if pressure is outside &plusmn;5 bar, which no finite box will ever satisfy. Judge the average instead, and judge the density first.</div><p>To extend an NPT run that has not converged:</p><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx convert-tpr -s npt.tpr -extend 100 -o npt_extend.tpr
+gmx mdrun -deffnm npt -s npt_extend.tpr -cpi npt.cpt</pre></div><div class="note warning"><code>-extend</code> counts picoseconds. <code>-extend 100</code> adds 100 ps, not 100 ns. The lab protocol prints that command under a sentence asking for 100 ns, and elsewhere asks for 100 to 500 ns of NPT where 100 to 500 ps is what the stage needs. A thousandfold error in either direction is easy to copy and expensive to notice.</div><p>One more difference worth keeping. This page uses <code>C-rescale</code> here and <code>Parrinello-Rahman</code> in production, following the complex protocol. The apo protocol uses Parrinello-Rahman for both. Parrinello-Rahman can oscillate when it starts on a box far from its equilibrium volume. That is exactly the box NPT begins with, so the split above is the safer habit.</p></section><section><h2>Production: the only trajectory you analyse</h2><div class="codebox"><div class="code-label">md.mdp</div><pre>title                = Production MD, 500 ns
+; No define line. Production runs without position restraints.
+
+integrator           = md
+dt                   = 0.002
+nsteps               = 250000000   ; 250,000,000 x 2 fs = 500 ns
+
+; Output. The .trr is suppressed on purpose.
+nstxout              = 0
+nstvout              = 0
+nstfout              = 0
+nstenergy            = 5000        ; every 10 ps
+nstlog               = 5000
+nstxout-compressed   = 5000        ; one .xtc frame every 10 ps
+compressed-x-grps    = System
+
+continuation         = yes
+constraint-algorithm = lincs
+constraints          = h-bonds
+lincs-iter           = 1
+lincs-order          = 4
+
+cutoff-scheme        = Verlet
+nstlist              = 10
+rlist                = 1.2
+coulombtype          = PME
+rcoulomb             = 1.2
+pme-order            = 4
+fourierspacing       = 0.16
+vdwtype              = cutoff
+vdw-modifier         = force-switch
+rvdw-switch          = 1.0
+rvdw                 = 1.2
+DispCorr             = no
+
+tcoupl               = V-rescale
+tc-grps              = Protein_lig Water_and_ions
+tau-t                = 0.1 0.1
+ref-t                = 300 300
+
+pcoupl               = Parrinello-Rahman
+pcoupltype           = isotropic
+tau-p                = 2.0
+ref-p                = 1.0
+compressibility      = 4.5e-5
+
+pbc                  = xyz
+
+gen-vel              = no          ; velocities come from npt.cpt</pre></div><p>Two output decisions in that file set how much disk your run costs, and both are easy to get wrong in the expensive direction.</p><div class="table-wrap"><table><thead><tr><th scope="col">Run length</th><th scope="col"><code>nstxout-compressed</code></th><th scope="col">One frame every</th><th scope="col">Frames written</th></tr></thead><tbody><tr><td>10 ns</td><td>500</td><td>1 ps</td><td>10,000</td></tr><tr><td>500 ns</td><td>5000</td><td>10 ps</td><td>50,000</td></tr><tr><td>1000 ns</td><td>5000</td><td>10 ps</td><td>100,000</td></tr><tr><td>1000 ns</td><td>50000</td><td>100 ps</td><td>10,000</td></tr></tbody></table></div><p>Pick the interval from the motion you want to resolve, not from habit. A side-chain flip needs close frames. A domain motion does not. Home is shared, so a frame interval is a decision about everyone’s quota as well as your own. See the <a href="rules.html">house rules</a> on storage.</p><div class="note">Keep <code>nstxout = 0</code>. It suppresses the full-precision <code>.trr</code>, which for a solvated box over 500 ns runs into terabytes. The compressed <code>.xtc</code> carries everything the analyses on the next page need. <code>compressed-x-grps = System</code> keeps water in the file, which costs size but leaves solvent analysis possible later.</div><p>Then build the run input. This is the last command of the preparation pipeline.</p><div class="codebox"><div class="code-label">On HPC · terminal</div><pre>gmx grompp -f md.mdp -c npt.gro -t npt.cpt -p topol.top -n index.ndx -o md.tpr
+ls -lh md.tpr</pre></div><p><code>md.tpr</code> holds parameters, topology, coordinates and velocities in one binary file. Nothing else from your laptop is needed on the cluster.</p></section><section><h2>Send it to Sharanga</h2><p>Copy the run input across, then submit. Replace the placeholders as everywhere else in this guide.</p><div class="codebox"><div class="code-label">On your laptop · macOS / Linux / OpenSSH</div><pre>scp -i ~/.ssh/sharanga md.tpr YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/</pre></div><p>The destination folder has to exist first. <a href="files.html">Move your research</a> covers transfers in both directions, and Windows users will want the PSCP form there.</p><div class="note">You can run minimisation and equilibration on the cluster instead, which is the better choice for a large box. Send <code>topol.top</code>, <code>solv_ions.gro</code>, <code>index.ndx</code> and the four <code>.mdp</code> files, then run the four <code>grompp</code> and <code>mdrun</code> pairs inside one job. Take the job script on <a href="jobs.html">Put your work in motion</a> and put the four pairs where its single <code>mdrun</code> line sits.</div><div class="hero-actions"><a class="button" href="jobs.html">Build the job script &rarr;</a><a class="button secondary" href="analysis.html">Analyse the trajectory &rarr;</a></div></section></div><nav class="pager" aria-label="Guide pages"><a href="prepare.html">← Build your system</a><a href="analysis.html">Read the trajectory →</a></nav></main>
+<footer class="site-footer"><span>Evolutionary Systems Biophysics · Chowdhury Lab</span><span>A lab guide to Sharanga &nbsp; / &nbsp; <a href="about.html">Sources &amp; privacy</a> &nbsp; / &nbsp; <a href="https://danmuzata.github.io/resources.html">danmuzata.github.io ↗</a></span></footer></div>
+<dialog class="search-dialog" aria-labelledby="search-title"><div class="search-head"><h2 id="search-title">What are you working on?</h2><button class="close-search" type="button" aria-label="Close search">×</button></div><label class="code-label" for="site-search">SEARCH PAGES AND COMMANDS</label><input type="search" id="site-search" placeholder="Try SSH, GROMACS, quota, or a job error…" autocomplete="off"><div class="search-results" id="search-results" aria-live="polite"></div></dialog>
+<div id="copy-status" class="sr-status" role="status" aria-live="polite"></div></body></html>
