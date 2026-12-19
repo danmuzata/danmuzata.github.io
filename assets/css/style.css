@@ -1273,6 +1273,14 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
   gap: 16px;
 }
 
+/* Standalone galleries outside the featured talk. These mix landscape and
+   portrait photos, so the frame is 4:3 rather than 3:2: a portrait shot keeps
+   about 57% of its height under object-fit:cover instead of a thin band. */
+.talk-plates--gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 38px; }
+.talk-plates--pair { margin-bottom: 38px; }
+.talk-plates--gallery .talk-plate-frame,
+.talk-plates--pair .talk-plate-frame { aspect-ratio: 4 / 3; }
+
 .talk-plate { margin: 0; }
 
 .talk-plate-frame {
@@ -1325,6 +1333,11 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 
 /* a lone trailing milestone card fills its row instead of leaving a gap */
 .highlights-grid .highlight-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* three across is too tight on a small laptop; drop to two before stacking */
+@media (max-width: 900px) {
+  .talk-plates--gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 680px) {
   .talk-feature { padding: 20px; }

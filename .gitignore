@@ -57,3 +57,10 @@ run_equil.sh
 # They name the shared account, its absolute GROMACS install path, and the
 # student they were written for. The guide carries placeholders instead
 mdscript/
+
+# Loose originals for the Deccan workshop, progress seminar and OHT workshop
+# photos — only the copies in assets/images/presentations/ are published
+poster_presentation_at_deccan_workshop_*.jpeg
+progress_seminar_session.jpeg
+oht_president_students.jpeg
+Screenshot*.png
