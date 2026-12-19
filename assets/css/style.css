@@ -645,7 +645,9 @@ footer {
   width: 100%;
 }
 
-.hero-left { flex: 0 1 auto; max-width: 620px; }
+/* the text column grows to fill the row; the portrait is pushed flush to the
+   right edge by its own auto margin, so no dead space opens up between them */
+.hero-left { flex: 1 1 auto; max-width: 760px; }
 
 .hero h1 {
   font-size: clamp(2.6rem, 6vw, 4.4rem);
@@ -676,7 +678,7 @@ footer {
   color: var(--ink-soft);
   line-height: 1.75;
   font-size: 1.06rem;
-  max-width: 58ch;
+  max-width: 68ch;
 }
 
 .hero-badges { margin-top: 18px; }
@@ -733,13 +735,13 @@ footer {
 .hero-btn:hover { background: var(--azure-deep); border-color: var(--azure-deep); }
 
 /* portrait: framed, editorial, right-aligned against the hero column */
-.hero-right { flex: 0 1 190px; min-width: 0; }
+.hero-right { flex: 0 1 240px; min-width: 0; margin-left: auto; }
 
 .profile-wrapper {
   padding: 0;
   background: none;
   width: 100%;
-  max-width: 190px;
+  max-width: 240px;
   position: relative;
 }
 
@@ -774,11 +776,20 @@ footer {
   letter-spacing: 0.06em;
 }
 
+/* between the stacking breakpoint and ~1100px the row is tight, so the larger
+   portrait would eat into the text column: keep it at its smaller size there */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .hero-right { flex: 0 1 190px; }
+  .profile-wrapper { max-width: 190px; }
+}
+
 @media (max-width: 768px) {
   .hero { text-align: left; padding: 48px 20px 36px; }
   .hero-top { flex-direction: column-reverse; }
   .hero-left, .hero-right { flex: 100%; max-width: 100%; }
-  .hero-right { align-self: flex-start; }
+  /* once stacked the container is column-reverse, where an auto left margin
+     would override align-self and shove the portrait to the right edge */
+  .hero-right { align-self: flex-start; margin-left: 0; }
   .profile-wrapper { width: 180px; }
   .profile-wrapper img { width: 180px; height: 220px; }
   .interest-list { grid-template-columns: 1fr; }
