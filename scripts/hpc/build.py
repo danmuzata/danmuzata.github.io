@@ -141,7 +141,7 @@ add('rules','House rules for a shared account.','We all reach Sharanga through o
 
 files = section('Give every project a home', '<p>Work inside your own named folder in the shared account’s home, as set out in the <a href="rules.html">house rules</a>. Keep scripts, inputs, results, and logs in separate folders. Include your name in job names when sharing an account.</p>' + code('cd YOUR_WORKDIR\nmkdir -p my-project/{inputs,scripts,results,logs}\npwd\nls -lh') + '<p>The brace syntax above is for Bash. For reproducibility, save your batch script, software versions, random seeds, and input parameters alongside each run.</p>')
 files += section('Upload: laptop → HPC', '<p>Run file-transfer commands on your <strong>laptop</strong>. Replace the example source path, username, key path, and remote directory.</p>' + code('scp -i ~/.ssh/sharanga -r ./inputs YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/','On your laptop · macOS / Linux / OpenSSH') + code('pscp -i "C:\\Keys\\approved-key.ppk" "C:\\Research\\md_prod.sh" YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/scripts/','On your laptop · Windows cmd / PuTTY PSCP'))
-files += section('Download: HPC → laptop', '<p>The remote source comes first; the local destination comes second. The trailing <code>.</code> means your current local folder.</p>' + code('scp -i ~/.ssh/sharanga YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/results/md.log .','On your laptop · macOS / Linux / OpenSSH') + code('pscp -i "C:\\Keys\\approved-key.ppk" YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/results/md.log "D:\\Research\\md.log"','On your laptop · Windows cmd / PuTTY PSCP') + note('The second PSCP example in the supplied lab PDF is a <strong>download</strong>, despite its upload label. Always read source → destination before starting a transfer.'))
+files += section('Download: HPC → laptop', '<p>The remote source comes first; the local destination comes second. The trailing <code>.</code> means your current local folder.</p>' + code('scp -i ~/.ssh/sharanga YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/results/md.log .','On your laptop · macOS / Linux / OpenSSH') + code('pscp -i "C:\\Keys\\approved-key.ppk" YOUR_USERNAME@hpc.bits-hyderabad.ac.in:YOUR_WORKDIR/my-project/results/md.log "D:\\Research\\md.log"','On your laptop · Windows cmd / PuTTY PSCP') + note('Read source → destination before every transfer, and trust the paths over the label. A command described as an upload, but written with the remote path first, is a download.'))
 files += section('Large transfers and graphical tools', '<p>For a resumable transfer on macOS/Linux (where rsync is installed on both ends), use the SSH alias configured in <a href="access.html">Get connected</a>. The trailing slash on <code>results/</code> copies its contents.</p>' + code('rsync -avP sharanga:YOUR_WORKDIR/my-project/results/ ./results/','On your laptop · macOS / Linux') + '<p>For a graphical workflow, use an SFTP client such as WinSCP. Set the host to <code>hpc.bits-hyderabad.ac.in</code>, port 22, your approved username, and the matching private key. Confirm source and destination before dragging files.</p>')
 files += section('Home is limited. Scratch is temporary.', table(['Location','Use it for','Keep in mind'],[['<code>$HOME</code>','Scripts, configuration, and small essential files','The official storage page describes a 40 GiB quota; the lab account’s login banner showed 500 GiB allotted on 15 December 2026, shared by everyone on it. Read your own banner.'],['<code>$SCRATCH</code>','Temporary simulation output and large working data','The login banner describes deletion 30 days after last modification, under a revised policy, with no scratch backups. Older documents say 15 days. Archive results elsewhere either way.']]) + code('usertools quota info\nprintf \'%s\\n\' "$SCRATCH"\ndu -h --max-depth=1 "$HOME" 2>/dev/null | sort -hr') + note('Do not treat scratch as an archive. Check your actual quota and retention policy with the HPC team. Back up important trajectories, checkpoints, and results to lab-approved storage.',True) + '<p><a href="https://sharanga.hpc.bits-hyderabad.ac.in/docs/faq/storage/">Official storage policy</a> · To inspect a scratch file, use <code>stat FILE</code> and, where available, <code>usertools file access FILE</code>.</p>')
 add('files','Move your research.','A tidy workspace, transfers in both directions, and results that survive your run.',files,keywords='scp pscp rsync sftp files storage scratch quota windows upload download backup')
@@ -160,7 +160,7 @@ software += section('For molecular dynamics', '<p>Identify whether the installed
 software += section('Record what made the result', '<p>Keep the code revision, input checksums, software versions, environment file, Slurm script, random seeds, and job ID with each run. Preserve checkpoints using the application’s supported mechanism.</p>')
 add('software','Set up your tools.','Make the environment explicit, repeatable, and appropriate for your application.',software,keywords='modules spack conda python gromacs cuda mpi environment software reproducibility')
 
-jobs = note('The builder opens on the lab\u2019s GROMACS GPU job, with the partition, cores, memory, walltime, module loads and <code>mdrun</code> line already filled in from our own protocols. Change what your run needs and the script rewrites itself. It checks structure, resource values, and the walltime against the partition limits read from <code>sinfo</code> on 19 December 2026. <strong>It cannot see live limits, your account\u2019s permissions, or whether your command will run.</strong> Confirm those on Sharanga.')
+jobs = note('The builder opens on the lab\u2019s GROMACS GPU job, with the partition, cores, memory, walltime, module loads and <code>mdrun</code> line already filled in for a GROMACS production run. Change what your run needs and the script rewrites itself. It checks structure, resource values, and the walltime against the partition limits read from <code>sinfo</code> on 19 December 2026. <strong>It cannot see live limits, your account\u2019s permissions, or whether your command will run.</strong> Confirm those on Sharanga.')
 jobs += '''<noscript><p class="noscript">The interactive builder needs JavaScript. Use the complete batch example in <a href="start.html">Your first job</a> without JavaScript.</p></noscript>
 <div class="builder-layout"><section class="panel"><h2>Plan your run</h2><form id="job-form" class="builder-form">
 <label class="wide">Workload<select id="preset"><option value="gromacs_md">GROMACS production MD · GPU</option><option value="gromacs">GROMACS · CPU / thread-MPI</option><option value="hello">Hello / scheduler smoke test</option><option value="python">Python analysis · CPU</option><option value="gpu">Python training · GPU</option><option value="mpi">MPI executable · CPU</option></select><small>Opens on the lab's GROMACS GPU run.</small></label>
@@ -176,7 +176,7 @@ jobs += '''<noscript><p class="noscript">The interactive builder needs JavaScrip
 <label class="wide">Working directory<input id="workdir" value="." required><small>A literal absolute path, or . for the submission directory. Shell variables are not expanded.</small></label>
 <label class="wide">Environment setup<textarea id="setup" rows="4" spellcheck="false" placeholder="module load YOUR_CONFIRMED_MODULE">module purge
 module load cuda-12.1.0-gcc-11.2.0-s5o57xp
-source /path/to/gromacs-2024.5/bin/GMXRC</textarea><small>From the lab protocols. Replace the GMXRC path with the lab’s own, and confirm the module name with module avail.</small></label>
+source /path/to/gromacs-2024.5/bin/GMXRC</textarea><small>Replace /path/to with the GROMACS installation you will use, and confirm the module name with module avail on the cluster.</small></label>
 <label class="wide">Application command<textarea id="command" rows="3" required spellcheck="false">gmx mdrun -deffnm md -cpi md.cpt -ntomp "$OMP_NUM_THREADS" -pin on -nb gpu -pme gpu -cpt 10 -maxh 70 -v</textarea><small>The builder prefixes this with srun. Keep -maxh below the walltime, so GROMACS writes a final checkpoint before Slurm kills it.</small></label>
 </form></section><section class="builder-output" aria-labelledby="script-heading"><div class="section-heading"><h2 id="script-heading">Your batch script</h2><small>job.sh</small></div>
 <div class="terminal"><div class="terminal-bar"><span>bash / Slurm</span><button type="button" class="copy" id="copy-script">Copy script</button></div><pre id="script-output" tabindex="0" aria-label="Generated job script"></pre></div>
@@ -235,7 +235,7 @@ srun gmx mdrun \\
 echo "Job ended: $(date)"
 """
 
-jobs += section('The lab\u2019s GROMACS job script', '<p>This is the script our protocols use, for a 500 ns production run on one GPU. It assumes <code>md.tpr</code> is already in the directory, built as <a href="equilibrate.html">Equilibrate, then launch</a> describes.</p>'
+jobs += section('GROMACS job script', '<p>A complete job script for a 500 ns production run on one GPU. It assumes <code>md.tpr</code> is already in the directory, built as <a href="equilibrate.html">Equilibrate, then launch</a> describes.</p>'
 + '<p>Write it on the cluster, in the project directory.</p>'
 + code('nano md_Protein_Name.sh')
 + code(MD_JOB, 'md_Protein_Name.sh · save on HPC')
@@ -328,7 +328,7 @@ grep '^HETATM' protein.pdb
 grep '^REMARK 465' protein.pdb | head -30
 grep '^REMARK   2' protein.pdb''', 'On your laptop · in the project folder')
 + '<p><code>HETATM</code> lines are ligands, ions and crystallographic water. Decide what each one is for before you delete any of it. <code>REMARK 465</code> lists the residues the crystallographer could not see, and <code>REMARK 2</code> carries the resolution.</p>'
-+ note('The lab protocol greps for lines beginning <code>MISSING</code>. No such record exists in the PDB format, so that command always returns nothing, which reads like good news. Missing residues live in <code>REMARK 465</code>, as above.', True))
++ note('Do not look for lines beginning <code>MISSING</code>. No such record exists in the PDB format, so a grep for it always returns nothing, which reads like good news and means nothing at all. Missing residues live in <code>REMARK 465</code>, as above.', True))
 apo += step(2, 'Rebuild what the crystal could not see', '<p>PDBFixer adds back side-chain atoms that are absent from the deposited coordinates. Read what it reports before you accept it.</p>'
 + code('''python3 - <<'EOF'
 from pdbfixer import PDBFixer
@@ -354,7 +354,7 @@ grep -c '^TER' clean.pdb''')
 apo += step(4, 'Take the chain you actually study', '<p>Many structures hold several copies of the same protein. If you study one, keep one.</p>'
 + code('''awk 'substr($0,1,4)=="ATOM" && substr($0,22,1)=="A" || substr($0,1,3)=="TER"' clean.pdb > protein_A.pdb
 grep -c '^ATOM' protein_A.pdb''')
-+ note('The lab protocol splits each line into whitespace-separated fields and tests <code>$5=="A"</code>. That holds until two columns run together. A four-character atom name, a residue number of 1000 or more, or a negative coordinate shifts every field after it, and atoms then vanish without a word. The chain identifier sits in column 22 of every valid PDB line, so read it by position, as above.', True))
++ note('A field-based filter looks equivalent and is not. Splitting each line on whitespace and testing <code>$5=="A"</code> holds only until two columns run together. A four-character atom name, a residue number of 1000 or more, or a negative coordinate shifts every field after it, and atoms then vanish without a word. The chain identifier sits in column 22 of every valid PDB line, so read it by position, as above.', True))
 apo += step(5, 'Build the topology', code('''gmx pdb2gmx -f protein_A.pdb -o processed.gro -water tip3p -ff amber99sb-ildn -ignh
 head -2 processed.gro''')
 + '<p><code>-ignh</code> discards the hydrogens in the file and rebuilds them under the force field\u2019s own naming. That is why the atom count on line 2 is larger than the count you just measured.</p>'
@@ -365,7 +365,7 @@ holo += step(1, 'Fetch the force field', code('''wget "https://mackerell.umaryla
 tar -xzvf charmm36-feb2026_cgenff-5.0.ff.tgz
 ls -d charmm36*''')
 + '<p>The folder <code>charmm36-feb2026_cgenff-5.0.ff</code> has to sit in the working directory, because <code>topol.top</code> will include it by relative path.</p>'
-+ '<p>You also need <code>sort_mol2_bonds.pl</code> for step 4. The lab protocol downloads it from a third-party GitHub mirror. Read any script before you run it, and prefer a copy that came with your own force-field download if there is one.</p>')
++ '<p>Step 4 needs Perl and a small sorting script. Fetch both now.</p>'+ code('sudo apt install -y perl\nwget -O sort_mol2_bonds.pl https://raw.githubusercontent.com/DweipayanG/GROMACS-Protein-Ligand/main/sort_mol2_bonds.pl\nless sort_mol2_bonds.pl')+ note('That script is published by a third party, not by the force-field authors. Read it before you run it, which is what the <code>less</code> line above is for. If your own CHARMM36 download already contains a copy, prefer that one.'))
 holo += step(2, 'Split the complex', '<p>Check the ligand\u2019s residue name in PyMOL first. <code>UNK</code>, <code>UNL</code> and <code>LIG</code> are all common. This guide uses <code>UNK</code> throughout, so replace it everywhere if yours differs.</p>'
 + code('''grep '^HETATM' complex.pdb | grep UNK > ligand.pdb
 grep -c . ligand.pdb''')
@@ -444,7 +444,7 @@ EOF
 gmx grompp -f ions.mdp -c solv.gro -p topol.top -o ions.tpr
 gmx genion -s ions.tpr -o solv_ions.gro -p topol.top -pname NA -nname CL -neutral''')
 + '<p>At the prompt, choose the solvent group by name, <code>SOL</code>, not by the number beside it. The numbers differ between systems.</p>'
-+ note('Add <code>-conc 0.15</code> to bring the box to roughly physiological salt instead of bare neutrality. The lab\u2019s apo protocol does this, and its complex protocol does not. Either is defensible. Decide once, apply it to every run you intend to compare, and record which you chose.'))
++ note('Add <code>-conc 0.15</code> to bring the box to roughly physiological salt instead of bare neutrality. Both bare neutrality and a physiological salt concentration are defensible. Decide once, apply it to every run you intend to compare, and record which you chose.'))
 
 prepare += section('Check the arithmetic before you go on', '<p>Five numbers have travelled with you through this page. Reconcile them now, while the system is small and the commands are cheap to repeat.</p>'
 + table(['Number','Where it came from','What it has to satisfy'],[['Protein charge','<code>pdb2gmx</code>','Cancelled by the ions <code>genion</code> reports adding'],['Ligand atom count','<code>editconf</code> on the ligand','Added to line 2 of <code>complex.gro</code>'],['System atom count','Line 2 of the merged <code>.gro</code>','Protein atoms plus ligand atoms, exactly'],['Ligand molecule name','<code>grep -A 3 moleculetype unk.itp</code>','Appears verbatim under <code>[ molecules ]</code>'],['Net charge after ions','Ion counts in <code>topol.top</code>','Zero']])
@@ -688,7 +688,7 @@ gmx mdrun -v -deffnm nvt
 
 gmx energy -f nvt.edr -o temperature.xvg   # choose Temperature''')
 + '<p><code>-r</code> supplies the reference coordinates the restraints pull towards. Here it is the same file as <code>-c</code>, and <code>grompp</code> will refuse to run without it. Temperature should reach <code>ref-t</code> quickly and then stay there. A steady climb or fall means the thermostat groups are wrong.</p>'
-+ note('The lab\u2019s complex protocol runs 5000 steps, which is 10 ps. That is a smoke test, not equilibration. Use it once to prove the files parse and the groups exist, then run the 50000 steps above before you trust the box.', True))
++ note('A 5000-step run is 10 ps. That is a smoke test, not equilibration. Use it once to prove the files parse and the groups exist, then run the 50000 steps above before you trust the box.', True))
 
 equil += section('NPT: let the box find its density', code(NPT_MDP, 'npt.mdp')
 + code('''gmx grompp -f npt.mdp -c nvt.gro -r nvt.gro -t nvt.cpt -p topol.top -n index.ndx -o npt.tpr
@@ -699,12 +699,12 @@ gmx energy -f npt.edr -o density.xvg
 gmx energy -f npt.edr -o volume.xvg''')
 + '<p><code>-t nvt.cpt</code> carries the velocities and the coupling state across, which is what <code>continuation = yes</code> and <code>gen-vel = no</code> expect to find.</p>'
 + '<p>Density is the number to watch. It should rise towards roughly 1000 kg m<sup>&minus;3</sup> and flatten. If it is still climbing at the end of the run, the box has not finished shrinking, and the run needs extending.</p>'
-+ note('Instantaneous pressure in a box this size swings by hundreds of bar from one frame to the next. That is physics, not a fault, and it never settles. Only the running average means anything. The lab protocol asks you to extend the run if pressure is outside &plusmn;5 bar, which no finite box will ever satisfy. Judge the average instead, and judge the density first.', True)
++ note('Instantaneous pressure in a box this size swings by hundreds of bar from one frame to the next. That is physics, not a fault, and it never settles. Only the running average means anything. A tolerance such as &plusmn;5 bar is sometimes quoted as a target. No finite box will ever meet it. Judge the average instead, and judge the density first.', True)
 + '<p>To extend an NPT run that has not converged:</p>'
 + code('''gmx convert-tpr -s npt.tpr -extend 100 -o npt_extend.tpr
 gmx mdrun -deffnm npt -s npt_extend.tpr -cpi npt.cpt''')
-+ note('<code>-extend</code> counts picoseconds. <code>-extend 100</code> adds 100 ps, not 100 ns. The lab protocol prints that command under a sentence asking for 100 ns, and elsewhere asks for 100 to 500 ns of NPT where 100 to 500 ps is what the stage needs. A thousandfold error in either direction is easy to copy and expensive to notice.', True)
-+ '<p>One more difference worth keeping. This page uses <code>C-rescale</code> here and <code>Parrinello-Rahman</code> in production, following the complex protocol. The apo protocol uses Parrinello-Rahman for both. Parrinello-Rahman can oscillate when it starts on a box far from its equilibrium volume. That is exactly the box NPT begins with, so the split above is the safer habit.</p>')
++ note('<code>-extend</code> counts picoseconds. <code>-extend 100</code> adds 100 ps, not 100 ns. NPT equilibration needs hundreds of picoseconds, not hundreds of nanoseconds, so check the unit against the command before you accept any figure. A thousandfold error here is easy to copy and expensive to notice.', True)
++ '<p>One more choice worth keeping. Use <code>C-rescale</code> here and <code>Parrinello-Rahman</code> in production, rather than Parrinello-Rahman for both. Parrinello-Rahman can oscillate when it starts on a box far from its equilibrium volume. That is exactly the box NPT begins with, so the split above is the safer habit.</p>')
 
 equil += section('Production: the only trajectory you analyse', code(MD_MDP, 'md.mdp')
 + '<p>Two output decisions in that file set how much disk your run costs, and both are easy to get wrong in the expensive direction.</p>'
@@ -747,7 +747,7 @@ gmx trjconv -s md.tpr -f nojump.xtc -o center.xtc -pbc mol -center
 
 # 4. Remove overall tumbling                  · fit on Backbone, output System
 gmx trjconv -s md.tpr -f center.xtc -o fit.xtc    -fit rot+trans''')
-+ note('Both lab protocols centre before removing jumps. <code>-pbc nojump</code> works by comparing each frame with the one before it, so it has to see coordinates that have not already been shifted frame by frame. Run it second, as above. Keep the fit as a separate final pass, as above. GROMACS objects when <code>-fit</code> is combined with a <code>-pbc</code> option, and the two corrections do not belong in one pass in any case.', True)
++ note('Centring before removing jumps is a common and costly mistake. <code>-pbc nojump</code> works by comparing each frame with the one before it, so it has to see coordinates that have not already been shifted frame by frame. Run it second, as above. Keep the fit as a separate final pass, as above. GROMACS objects when <code>-fit</code> is combined with a <code>-pbc</code> option, and the two corrections do not belong in one pass in any case.', True)
 + '<p>The output group on that last pass is the decision that is painful to undo.</p>'
 + table(['Track','Output group for pass 4','Why'],[['Apo protein','<code>Protein</code>','Water and ions are not being analysed, and the file stays small'],['Protein&ndash;ligand','<code>System</code>','A protein-only trajectory has no ligand left in it to measure']])
 + note('Write <code>Protein</code> on a complex and every ligand measurement below becomes impossible. Re-running <code>trjconv</code> costs minutes. Re-running 500 ns costs three days of somebody\u2019s GPU allocation.', True))
@@ -783,7 +783,7 @@ gmx anaeig -v eigenvec.trr -s md.tpr -f fit.xtc -first 1 -last 2 -2d pca_2d.xvg'
 
 gmx trjconv -s md.tpr -f fit.xtc -n index_ca.ndx -o ca.xtc            # choose CA
 gmx trjconv -s md.tpr -f fit.xtc -n index_ca.ndx -o ca.pdb -dump 0    # choose CA''')
-+ '<p>The <code>CA</code> group should hold exactly one atom per residue, so count the residues in your own protein and check that number. The lab protocol quotes 159, which is the residue count of the protein it was written for, not a value to verify against. The two files travel together: <code>ca.pdb</code> is the topology for <code>ca.xtc</code>.</p>')
++ '<p>The <code>CA</code> group should hold exactly one atom per residue, so count the residues in your own protein and check that number. A residue count quoted in any other walkthrough belongs to that author’s protein, not yours. The two files travel together: <code>ca.pdb</code> is the topology for <code>ca.xtc</code>.</p>')
 
 analysis += section('Reading the result honestly', '<ul>'
 + '<li>A flat RMSD is not proof of convergence. It shows the run stopped moving on the timescale you watched it.</li>'

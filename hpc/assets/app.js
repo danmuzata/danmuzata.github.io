@@ -154,7 +154,7 @@ const PARTITIONS = {
   big_compute:                 {limit:432000, gpu:false, label:'big_compute · CPU · 5 days · 18 nodes. The cluster default partition.'},
   big_compute_amd_9655:        {limit:432000, gpu:false, label:'big_compute_amd_9655 · CPU · 5 days · 6 AMD nodes.'},
   gpu_v100_1:                  {limit:0,      gpu:true,  label:'gpu_v100_1 · one V100 · no time limit · 1 node.'},
-  gpu_v100_2:                  {limit:259200, gpu:true,  label:'gpu_v100_2 · V100 · 3 days · 3 nodes. The partition our MD protocols use.'},
+  gpu_v100_2:                  {limit:259200, gpu:true,  label:'gpu_v100_2 · V100 · 3 days · 3 nodes. A good default for GROMACS MD.'},
   gpu_a100_8:                  {limit:432000, gpu:true,  label:'gpu_a100_8 · A100 · 5 days · 1 node.'},
   gpu_h100_4:                  {limit:345600, gpu:true,  label:'gpu_h100_4 · H100 · 4 days · 2 nodes. A QOS cap held an 8-core job here on 19 Dec 2026.'},
   gpu_h200_8:                  {limit:172800, gpu:true,  label:'gpu_h200_8 · H200 · 2 days · 1 node.'},
@@ -163,7 +163,7 @@ const PARTITIONS = {
 function seconds(time) { const [h,m,s] = time.split(':').map(Number); return h*3600 + m*60 + s; }
 function humanLimit(sec) { return sec % 86400 === 0 ? `${sec/86400} day${sec===86400?'':'s'}` : `${Math.floor(sec/3600)} hours`; }
 
-// Defaults come from the lab's GROMACS protocols. The same submission script serves
+// Defaults for a GROMACS production run on one GPU. The same submission script serves
 // an apo protein and a protein-ligand complex: the difference lives in md.tpr, not here.
 const GMX_SETUP = 'module purge\nmodule load cuda-12.1.0-gcc-11.2.0-s5o57xp\nsource /path/to/gromacs-2024.5/bin/GMXRC';
 const PRESETS = {

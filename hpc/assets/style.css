@@ -49,4 +49,17 @@
   .reading .code-label,
   .reading .validation,
   .note .code-label{text-align:left}
+  /* The builder and cheat-sheet pages sit outside .reading, because their
+     layouts are not running text. Their explanatory sections still are, so
+     justify those paragraphs and lists and nothing else: form labels, the
+     generated script, card blurbs and status lines all keep a ragged edge. */
+  [data-page=jobs] .content>div>section p,
+  [data-page=jobs] .content>div>section li,
+  [data-page=reference] .content>div>p{
+    text-align:justify;
+    text-justify:inter-word;
+    hyphens:auto;
+  }
+  [data-page=jobs] .content>div>section .code-label,
+  [data-page=jobs] .content>div>section .validation{text-align:left}
 }
