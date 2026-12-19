@@ -35,7 +35,7 @@ function fixture({builder=false,checklist=false,commands=false}={}){
   const groups={};
   const storage=new Map();
   if(builder){
-    const fields={'job-form':'',preset:'hello','job-name':'yourname_hello',partition:'compute',tasks:'1',cpus:'4',memory:'1',walltime:'00:05:00',gpus:'0',workdir:'.',setup:'',command:`bash -c 'echo "Hello from $(hostname)"; date'`,'script-output':'','builder-errors':'','builder-status':'','download-script':'','copy-script':''};
+    const fields={'job-form':'',preset:'hello','job-name':'yourname_hello',partition:'compute',tasks:'1',cpus:'4',memory:'1',walltime:'00:05:00',gpus:'0','mail-type':'','mail-user':'',workdir:'.',setup:'',command:`bash -c 'echo "Hello from $(hostname)"; date'`,'script-output':'','builder-errors':'','builder-status':'','download-script':'','copy-script':''};
     for(const [id,value]of Object.entries(fields))get(id).value=value;
   }
   if(checklist){
@@ -84,6 +84,17 @@ for(const [id,value,restored]of [['tasks',0,1],['cpus',1.5,4],['memory',-1,1],['
   set(id,value);check(f.ids['download-script'].disabled,`Reject ${id}=${JSON.stringify(value)}`);set(id,restored);
 }
 check(!f.ids['download-script'].disabled,'Correction restores downloadable script');
+// Notifications are opt-in, and must not emit a half-configured mail directive.
+check(!script().includes('--mail-'),'No mail directives by default');
+set('mail-type','END,FAIL');check(f.ids['download-script'].disabled,'Mail type without an address is rejected');
+set('mail-user','p20230078@hyderabad.bits-pilani.ac.in');
+check(!f.ids['download-script'].disabled,'Mail type with an address is accepted');
+check(script().includes('#SBATCH --mail-user=p20230078@hyderabad.bits-pilani.ac.in'),'Mail address emitted');
+check(script().includes('#SBATCH --mail-type=END,FAIL'),'Mail type emitted');bashCheck(script());
+set('mail-user','not an address');check(f.ids['download-script'].disabled,'Reject malformed address');
+set('mail-user','a@b.com; rm -rf /');check(f.ids['download-script'].disabled,'Reject address with shell metacharacters');
+set('mail-type','');set('mail-user','x@y.com');check(f.ids['download-script'].disabled,'Address without a mail type is rejected');
+set('mail-user','');check(!script().includes('--mail-'),'Clearing notifications removes the directives');
 set('setup','module load verified-module\nsource /path/to/conda.sh');check(script().includes('module load verified-module'),'Explicit setup preserved');bashCheck(script());
 f.ids.preset.value='gromacs';f.ids.preset.fire('change');set('tasks',2);check(f.ids['download-script'].disabled,'Thread-MPI preset rejects multiple ranks');
 

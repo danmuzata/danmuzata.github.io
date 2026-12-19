@@ -47,3 +47,8 @@ TRIED*.png
 # shared account username, hostname, and live quota state — never publish them
 hpc01.png
 sharanga.png
+
+# Material supplied for the jobs page. sinfo.png shows the account username,
+# and run_equil.sh hardcodes it in the GMXRC path. Pages would serve both
+sinfo.png
+run_equil.sh

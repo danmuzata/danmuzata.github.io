@@ -172,6 +172,10 @@ function buildScript() {
   if (!/^\d{1,3}:[0-5]\d:[0-5]\d$/.test(time) || !/[1-9]/.test(time)) errors.push('Enter a nonzero walltime as HH:MM:SS, for example 01:00:00.');
   if (!(workdir==='.' || workdir.startsWith('/')) || /[\r\n\x00]/.test(workdir)) errors.push('Use . or a literal absolute working directory, without newlines.');
   if (!command || /[\r\n\x00]/.test(command) || /^(srun|sbatch)\b/.test(command)) errors.push('Enter one application command without a leading srun or sbatch.');
+  // Notifications are optional, but a mail-type with no address silently sends nowhere.
+  const mailType=value('mail-type'), mailUser=value('mail-user');
+  if (mailType && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(mailUser)) errors.push('Enter your email address, or set notifications to Never.');
+  if (!mailType && mailUser) errors.push('Choose when to be emailed, or clear the address.');
   if (value('preset') === 'gromacs' && (tasks!==1 || gpus!==0)) errors.push('The GROMACS preset is for one CPU task with thread-MPI. Use one task and zero GPUs, or adapt a verified application-specific script.');
   if (value('preset') === 'gpu' && gpus<1) errors.push('The GPU training preset requires at least one GPU.');
   if (value('preset') === 'hello' && tasks!==1) errors.push('Keep the hello test to one task.');
@@ -190,7 +194,9 @@ function buildScript() {
     `#SBATCH --job-name=${name}`, `#SBATCH --partition=${partition}`, '#SBATCH --nodes=1',
     `#SBATCH --ntasks=${tasks}`, `#SBATCH --cpus-per-task=${cpus}`, `#SBATCH --mem=${memory}G`, `#SBATCH --time=${time}`,
     ...(gpus>0 ? [`#SBATCH --gres=gpu:${gpus}`] : []),
-    '#SBATCH --output=%x_%j.out', '#SBATCH --error=%x_%j.err', '',
+    '#SBATCH --output=%x_%j.out', '#SBATCH --error=%x_%j.err',
+    ...(mailType ? [`#SBATCH --mail-user=${mailUser}`, `#SBATCH --mail-type=${mailType}`] : []),
+    '',
     'set -euo pipefail', 'export OMP_NUM_THREADS="$SLURM_CPUS_PER_TASK"',
     `cd -- ${workdir==='.' ? '"${SLURM_SUBMIT_DIR:?Submit this script with sbatch}"' : shellQuote(workdir)}`, '',
     ...(setup ? ['# Environment setup supplied by you:',setup,''] : ['# Add your confirmed module or environment setup here if needed.','']),
