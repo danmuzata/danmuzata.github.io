@@ -1278,6 +1278,16 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 .talk-plates--gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .talk-plates--gallery .talk-plate-frame { aspect-ratio: 4 / 3; }
 
+/* Flyers and programmes, not photographs: they are only worth showing if
+   every line stays readable, so these frames letterbox the whole sheet
+   rather than cropping to fill, and keep a white ground in both themes */
+.talk-plates--docs .talk-plate-frame {
+  aspect-ratio: 4 / 5;
+  background: #ffffff;
+  padding: 8px;
+}
+.talk-plates--docs .talk-plate-frame img { object-fit: contain; }
+
 .talk-plate { margin: 0; }
 
 .talk-plate-frame {

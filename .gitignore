@@ -68,3 +68,4 @@ Screenshot*.png
 # Loose WhatsApp originals for the IndoML, Industry Day and OHT workshop
 # photos — only the copies in assets/images/presentations/ are published
 WhatsApp Image *.jpeg
+[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_[0-9]*.jpg
