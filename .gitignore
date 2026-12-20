@@ -64,3 +64,7 @@ poster_presentation_at_deccan_workshop_*.jpeg
 progress_seminar_session.jpeg
 oht_president_students.jpeg
 Screenshot*.png
+
+# Loose WhatsApp originals for the IndoML, Industry Day and OHT workshop
+# photos — only the copies in assets/images/presentations/ are published
+WhatsApp Image *.jpeg

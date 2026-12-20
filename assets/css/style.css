@@ -1276,9 +1276,7 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
    than the 3:2 used for the two matched conference shots: a portrait keeps
    about 57% of its height under object-fit:cover instead of a thin band. */
 .talk-plates--gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.talk-plates--one { grid-template-columns: minmax(0, 420px); }
-.talk-plates--gallery .talk-plate-frame,
-.talk-plates--one .talk-plate-frame { aspect-ratio: 4 / 3; }
+.talk-plates--gallery .talk-plate-frame { aspect-ratio: 4 / 3; }
 
 .talk-plate { margin: 0; }
 
