@@ -1308,6 +1308,13 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
   display: block;
 }
 
+/* A portrait photograph in a landscape frame loses a fifth of its height to
+   the crop, and a centred crop takes that off the top, where the faces are.
+   These two anchor the crop high instead: --top keeps the very top edge, for
+   a subject already standing against it; --high leaves a little headroom. */
+.talk-plate-frame--top img { object-position: center top; }
+.talk-plate-frame--high img { object-position: center 12%; }
+
 .talk-plate-tag {
   position: absolute;
   left: 0;
