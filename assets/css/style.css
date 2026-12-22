@@ -672,7 +672,9 @@ footer {
 }
 
 .affiliation {
-  color: var(--ink-soft);
+  /* azure, as the roles line above it: the two read as one block of
+     identification before the intro starts */
+  color: var(--azure);
   margin-top: 8px;
   font-size: 0.95rem;
 }
