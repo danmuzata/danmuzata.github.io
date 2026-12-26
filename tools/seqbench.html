@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>SeqBench — protein & nucleotide sequence workbench | Danny Muzata</title>
-<meta name="description" content="A free in-browser protein and nucleotide sequence workbench that follows the central dogma: DNA to RNA to protein. Molecular weight, theoretical pI, extinction coefficient, instability and aliphatic index, GRAVY, hydropathy, charge against pH, in-silico digest, GC content, open reading frames and codon usage. Nothing is uploaded.">
+<title>SeqBench — DNA, RNA and protein sequence analysis | Danny Muzata</title>
+<meta name="description" content="A free in-browser workbench for DNA, RNA and protein sequences, arranged along the central dogma. Base composition, GC content, melting temperature, reverse complement, transcription, six-frame translation, open reading frames, codon usage, molecular weight, theoretical pI, extinction coefficient, hydropathy, charge against pH and in-silico protease digest. Nothing is uploaded.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Danny Muzata">
 
@@ -13,16 +13,16 @@
 <link rel="author" href="https://danmuzata.github.io/">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="SeqBench — protein & nucleotide sequence workbench | Danny Muzata">
-<meta property="og:description" content="A free in-browser protein and nucleotide sequence workbench that follows the central dogma: DNA to RNA to protein. Molecular weight, theoretical pI, extinction coefficient, instability and aliphatic index, GRAVY, hydropathy, charge against pH, in-silico digest, GC content, open reading frames and codon usage. Nothing is uploaded.">
+<meta property="og:title" content="SeqBench — DNA, RNA and protein sequence analysis | Danny Muzata">
+<meta property="og:description" content="A free in-browser workbench for DNA, RNA and protein sequences, arranged along the central dogma. Base composition, GC content, melting temperature, reverse complement, transcription, six-frame translation, open reading frames, codon usage, molecular weight, theoretical pI, extinction coefficient, hydropathy, charge against pH and in-silico protease digest. Nothing is uploaded.">
 <meta property="og:url" content="https://danmuzata.github.io/tools/seqbench.html">
 <meta property="og:site_name" content="Danny Muzata">
 <meta property="og:image" content="https://danmuzata.github.io/assets/images/headshot-share.jpg">
 <meta property="og:image:type" content="image/jpeg">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SeqBench — protein & nucleotide sequence workbench | Danny Muzata">
-<meta name="twitter:description" content="A free in-browser protein and nucleotide sequence workbench that follows the central dogma: DNA to RNA to protein. Molecular weight, theoretical pI, extinction coefficient, instability and aliphatic index, GRAVY, hydropathy, charge against pH, in-silico digest, GC content, open reading frames and codon usage. Nothing is uploaded.">
+<meta name="twitter:title" content="SeqBench — DNA, RNA and protein sequence analysis | Danny Muzata">
+<meta name="twitter:description" content="A free in-browser workbench for DNA, RNA and protein sequences, arranged along the central dogma. Base composition, GC content, melting temperature, reverse complement, transcription, six-frame translation, open reading frames, codon usage, molecular weight, theoretical pI, extinction coefficient, hydropathy, charge against pH and in-silico protease digest. Nothing is uploaded.">
 <meta name="twitter:image" content="https://danmuzata.github.io/assets/images/headshot-share.jpg">
 
 <script type="application/ld+json">
@@ -45,18 +45,20 @@
       "author": { "@id": "https://danmuzata.github.io/#person" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
       "featureList": [
+        "Base composition, GC content and skew",
+        "GC content along the sequence",
+        "Melting temperature estimate",
+        "Reverse complement",
+        "Transcription to mRNA",
+        "Six-frame translation and open reading frames",
+        "Codon usage",
         "Protein molecular weight and molecular formula",
         "Theoretical isoelectric point and net charge against pH",
         "Molar extinction coefficient at 280 nm",
         "Instability index, aliphatic index, GRAVY and aromaticity",
         "Kyte-Doolittle hydropathy plot",
         "Amino acid composition by residue class",
-        "In-silico protease digest with peptide masses",
-        "Base composition, GC content and skew",
-        "Melting temperature estimate",
-        "Reverse complement and transcription",
-        "Six-frame translation and open reading frames",
-        "Codon usage"
+        "In-silico protease digest with peptide masses"
       ]
     },
     {
@@ -333,18 +335,18 @@
   <h1>SeqBench</h1>
 
   <p class="project-authors prose">
-    A protein-first sequence workbench, arranged the way the biology runs:
-    DNA to RNA to protein. Paste a
-    gene and it is transcribed, translated, and the product carried into a full protein
-    analysis &mdash; molecular weight and formula, theoretical pI, extinction coefficient,
+    A workbench for DNA, RNA and protein sequences, arranged the way the biology runs.
+    Paste a gene and it reports base composition, GC content, melting temperature and
+    the reverse complement, transcribes it, finds the open reading frames, and translates
+    the one you choose. Paste a protein, or carry one through from the gene, and it
+    reports molecular weight and formula, theoretical pI, extinction coefficient,
     instability and aliphatic index, GRAVY, hydropathy, net charge across pH, amino acid
-    composition and an in-silico protease digest. Paste a protein and it starts at the third
-    stage. Nothing is uploaded: the analysis runs in the page itself, so unpublished
-    sequences stay on your own machine.
+    composition and an in-silico protease digest. Nothing is uploaded: the analysis runs
+    in the page itself, so unpublished sequences stay on your own machine.
   </p>
 
   <div class="project-tags">
-    <span>Protein-first</span>
+    <span>DNA &middot; RNA &middot; Protein</span>
     <span>No install</span>
     <span>No upload</span>
     <span>Checked against Biopython</span>
@@ -422,6 +424,25 @@
 
     <div class="dna-methods">
       <p class="dna-method">
+        <b>GC content, skew and Tm.</b> GC over unambiguous bases only, so masking does not
+        drag the percentage down. <code>GC skew = (G&minus;C)/(G+C)</code>. Melting temperature
+        uses the Wallace rule under 14 nt and
+        <code>64.9 + 41&times;(G+C&minus;16.4)/N</code> above it; both ignore salt and strand
+        concentration.
+      </p>
+      <p class="dna-method">
+        <b>Genetic code.</b> The standard code, NCBI translation table 1. An ambiguous codon is
+        translated only when every base it could stand for gives the same residue &mdash;
+        <code>GGN</code> is glycine, <code>ATN</code> is <code>X</code>.
+      </p>
+      <p class="dna-method">
+        <b>Open reading frames.</b> Each of the six frames is walked from stop to stop and the
+        stretch beginning at the first ATG is reported. Coordinates are 1-based and always on
+        the strand you pasted, so a reverse-strand hit can be sliced straight out of your own
+        sequence. The longest ORF is what gets carried into the protein stage unless you pick
+        another.
+      </p>
+      <p class="dna-method">
         <b>Molecular weight and formula.</b> Average residue masses summed, plus one water for
         the free ends. The atom counts are independent of the mass table, and the test suite
         requires the formula&rsquo;s atomic mass to reproduce the weight to within 0.02 Da for
@@ -465,25 +486,6 @@
         including the proline rule &mdash; trypsin does not cut K&ndash;P or R&ndash;P. Peptide
         masses and pIs use the same functions as the whole protein, and the suite checks that
         the peptide masses sum back to the protein plus one water per bond broken.
-      </p>
-      <p class="dna-method">
-        <b>Genetic code.</b> The standard code, NCBI translation table 1. An ambiguous codon is
-        translated only when every base it could stand for gives the same residue &mdash;
-        <code>GGN</code> is glycine, <code>ATN</code> is <code>X</code>.
-      </p>
-      <p class="dna-method">
-        <b>GC content, skew and Tm.</b> GC over unambiguous bases only, so masking does not
-        drag the percentage down. <code>GC skew = (G&minus;C)/(G+C)</code>. Melting temperature
-        uses the Wallace rule under 14 nt and
-        <code>64.9 + 41&times;(G+C&minus;16.4)/N</code> above it; both ignore salt and strand
-        concentration.
-      </p>
-      <p class="dna-method">
-        <b>Open reading frames.</b> Each of the six frames is walked from stop to stop and the
-        stretch beginning at the first ATG is reported. Coordinates are 1-based and always on
-        the strand you pasted, so a reverse-strand hit can be sliced straight out of your own
-        sequence. The longest ORF is what gets carried into the protein stage unless you pick
-        another.
       </p>
       <p class="dna-method">
         <b>Why the arrow only points one way.</b> A protein cannot be walked back to a gene
