@@ -1842,3 +1842,515 @@ nav.nav-open .mobile-menu-toggle span:nth-child(3) { transform: translateY(-4.5p
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   .quotes-rail-track { animation: none; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
+
+/* ==========================================================================
+   SeqBench (tools/seqbench.html)
+   Data is set in the mono face throughout, so a base, a codon and a residue
+   all line up in a column and a frameshift is visible by eye.
+   ========================================================================== */
+
+.dna-tool { max-width: 1400px; margin: 0 auto; }
+
+/* -- input ---------------------------------------------------------------- */
+
+.dna-field { display: block; }
+
+.dna-field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.dna-input {
+  width: 100%;
+  min-height: 170px;
+  resize: vertical;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.7;
+  /* a sequence is data, not prose: never break a line mid-token in a way
+     that could be read as part of the sequence */
+  word-break: break-all;
+  color: var(--ink);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.dna-input:focus {
+  outline: none;
+  border-color: var(--azure);
+  box-shadow: 0 0 0 3px var(--azure-wash);
+}
+
+.dna-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.dna-btn {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 2px;
+  border: 1px solid var(--azure);
+  background: var(--azure);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.dna-btn:hover { background: var(--azure-deep); border-color: var(--azure-deep); }
+.dna-btn--ghost { background: transparent; color: var(--azure); }
+.dna-btn--ghost:hover { background: var(--azure-wash); color: var(--azure-deep); }
+.dna-btn:focus-visible { outline: 2px solid var(--azure); outline-offset: 2px; }
+
+.dna-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-soft);
+  margin-left: auto;
+}
+.dna-opt input {
+  width: 68px;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+
+.dna-hint {
+  margin: 12px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+/* -- messages ------------------------------------------------------------- */
+
+.dna-notice {
+  margin: 14px 0 0;
+  padding: 11px 14px;
+  border-radius: 2px;
+  border-left: 3px solid var(--azure);
+  background: var(--azure-wash);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+/* amber rather than red: a sequence with an N or a stray character is
+   usually still worth analysing, so this warns without reading as failure */
+.dna-notice--warn { border-left-color: #b26a00; background: rgba(178, 106, 0, 0.09); }
+.dna-notice--error { border-left-color: #a32020; background: rgba(163, 32, 32, 0.09); }
+.dna-notice code { font-family: var(--font-mono); font-size: 0.82em; }
+
+/* -- summary tiles -------------------------------------------------------- */
+
+.dna-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dna-stat { background: var(--paper-raised); padding: 16px 18px; }
+.dna-stat-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.dna-stat-unit { font-size: 0.8rem; font-weight: 400; color: var(--ink-soft); }
+.dna-stat-label {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* -- panels inside a result card ------------------------------------------ */
+
+.dna-panel { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 22px; }
+.dna-panel:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+
+.dna-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dna-panel-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.dna-panel-note {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+.dna-panel-head .dna-copy { margin-left: auto; }
+
+.dna-copy {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 2px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.dna-copy:hover { border-color: var(--azure); color: var(--azure); }
+
+/* -- sequence output ------------------------------------------------------ */
+
+.dna-seq {
+  margin: 0;
+  padding: 14px 16px;
+  max-height: 260px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.75;
+  word-break: break-all;
+  white-space: pre-wrap;
+  color: var(--ink);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+/* start codons green, stops red: the two landmarks you scan a frame for */
+.dna-seq .aa-start { color: #1a7f37; font-weight: 600; }
+.dna-seq .aa-stop { color: #a32020; font-weight: 600; }
+.dna-seq .aa-x { color: var(--ink-faint); }
+
+/* -- composition bars ----------------------------------------------------- */
+
+.dna-bars { display: grid; gap: 9px; }
+.dna-bar-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 118px;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.dna-bar-base { font-weight: 600; color: var(--ink); }
+.dna-bar-track { height: 9px; background: var(--paper-sunken); border-radius: 1px; overflow: hidden; }
+.dna-bar-fill { height: 100%; background: var(--azure); border-radius: 1px; }
+.dna-bar-fill--muted { background: var(--ink-faint); }
+.dna-bar-num { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* -- GC plot -------------------------------------------------------------- */
+
+.dna-plot { width: 100%; height: auto; display: block; }
+.dna-plot-grid { stroke: var(--line); stroke-width: 1; }
+.dna-plot-line { fill: none; stroke: var(--azure); stroke-width: 1.6; }
+.dna-plot-mean { stroke: var(--ink-faint); stroke-width: 1; stroke-dasharray: 4 4; }
+.dna-plot-text { fill: var(--ink-faint); font-family: var(--font-mono); font-size: 9px; }
+
+/* -- tables --------------------------------------------------------------- */
+
+.dna-table-wrap { overflow-x: auto; }
+.dna-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.dna-table th,
+.dna-table td {
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.dna-table th {
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+.dna-table td { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.dna-table td.dna-td-seq {
+  white-space: normal;
+  word-break: break-all;
+  color: var(--ink);
+  min-width: 220px;
+}
+.dna-table tr:last-child td { border-bottom: 0; }
+
+.dna-codon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.dna-codon {
+  background: var(--paper-raised);
+  padding: 7px 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dna-codon b { color: var(--ink); font-weight: 600; }
+.dna-codon span { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* -- frames --------------------------------------------------------------- */
+
+.dna-frame { margin-bottom: 14px; }
+.dna-frame:last-child { margin-bottom: 0; }
+.dna-frame-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--azure);
+  margin-bottom: 5px;
+}
+
+/* -- method notes --------------------------------------------------------- */
+
+.dna-methods { display: grid; gap: 14px; }
+.dna-method { font-size: 0.86rem; line-height: 1.65; color: var(--ink-soft); }
+.dna-method b { color: var(--ink); font-weight: 600; }
+.dna-method code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--paper-sunken);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.dna-empty { color: var(--ink-faint); font-size: 0.86rem; margin: 0; }
+
+.dna-hint kbd {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--paper-sunken);
+  color: var(--ink-soft);
+}
+
+.dna-tool .card h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+
+@media (max-width: 680px) {
+  .dna-opt { margin-left: 0; width: 100%; }
+  .dna-controls .dna-btn { flex: 1 1 auto; }
+  .dna-bar-row { grid-template-columns: 26px 1fr 96px; gap: 8px; font-size: 0.72rem; }
+  .dna-stat-value { font-size: 1.3rem; }
+}
+
+/* -- the dogma ribbon ----------------------------------------------------- */
+
+/* DNA -> RNA -> protein, shown as a path with the stages this input can
+   actually reach lit up. The greyed ones are not a failure: a pasted protein
+   genuinely cannot walk back to a nucleotide sequence. */
+.dogma-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  list-style: none;
+  margin: 0 auto 18px;
+  padding: 0;
+  max-width: 1400px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--paper-raised);
+}
+
+.dogma-step {
+  flex: 1 1 180px;
+  padding: 14px 18px 14px 30px;
+  border-left: 1px solid var(--line);
+  position: relative;
+  cursor: default;
+  opacity: 0.4;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+.dogma-step:first-child { border-left: 0; padding-left: 18px; }
+.dogma-step.is-active { opacity: 1; cursor: pointer; }
+.dogma-step.is-active:hover { background: var(--azure-wash); }
+
+/* the chevron between stages, drawn from the border rather than a glyph so
+   it stays put when the row wraps */
+.dogma-step:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--ink-faint);
+  border-right: 2px solid var(--ink-faint);
+  transform: translateY(-50%) rotate(45deg);
+}
+.dogma-step.is-active:not(:first-child)::before { border-color: var(--azure); }
+
+.dogma-step-no {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+.dogma-step-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.dogma-step.is-active .dogma-step-name { color: var(--azure); }
+.dogma-step-what {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+
+/* -- stage cards ---------------------------------------------------------- */
+
+.dna-stage { scroll-margin-top: 90px; }
+
+.dna-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--azure);
+}
+.dna-stage-head h2 { margin: 0; font-size: 1.45rem; }
+.dna-stage-step {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  background: var(--azure);
+  padding: 3px 9px;
+  border-radius: 2px;
+}
+.dna-stage-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-left: auto;
+}
+
+/* -- selects, matching the number inputs ---------------------------------- */
+
+.dna-select {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  padding: 6px 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  max-width: 280px;
+}
+.dna-select:focus { outline: none; border-color: var(--azure); }
+
+/* -- residue classes get their own colours in the composition bars -------- */
+
+.dna-bar-fill--hydrophobic { background: #0f766e; }
+.dna-bar-fill--aromatic { background: #7c3aed; }
+.dna-bar-fill--polar { background: var(--azure); }
+.dna-bar-fill--acidic { background: #a32020; }
+.dna-bar-fill--basic { background: #1d4ed8; }
+.dna-bar-fill--special { background: var(--ink-faint); }
+
+/* the pI marker on the charge curve */
+.dna-plot-marker { stroke: #a32020; stroke-width: 1.2; stroke-dasharray: 3 3; }
+
+/* a key/value table: the first column is a label, not data */
+.dna-table th[scope], .dna-table tbody th {
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  padding-right: 24px;
+  width: 42%;
+}
+
+@media (max-width: 680px) {
+  .dogma-step { flex: 1 1 100%; border-left: 0; border-top: 1px solid var(--line); }
+  .dogma-step:first-child { border-top: 0; }
+  .dna-stage-sub { margin-left: 0; width: 100%; }
+  .dna-select { max-width: 100%; }
+}
+
+/* Several records pasted at once: say so plainly and let the reader pick,
+   rather than analysing a fusion of them. */
+.dna-records {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 0 auto 18px;
+  max-width: 1400px;
+  padding: 12px 16px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--azure);
+  border-radius: 3px;
+}
+.dna-records p {
+  margin: 0;
+  flex: 1 1 320px;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
