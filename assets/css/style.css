@@ -2647,3 +2647,64 @@ body.dark .mm-c-amb { background: rgba(255, 213, 79, 0.16); color: #ffd54f; }
   .mm-matrix { font-size: 0.68rem; }
   .mm-matrix tbody th { max-width: 110px; }
 }
+
+/* ==========================================================================
+   Conserva (tools/conserva.html)
+   Reuses the shared input, stat, notice and table styles. New here: the
+   inline SVG tracks and the not-available column states.
+   ========================================================================== */
+
+.cv-track { margin: 0 0 18px; }
+.cv-track:last-of-type { margin-bottom: 4px; }
+.cv-track-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.cv-track-head > span:first-child { font-weight: 600; color: var(--ink); }
+.cv-track-scale {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+.cv-track-gapnote { color: #b58900; }
+.cv-track svg {
+  display: block;
+  width: 100%;
+  height: 92px;
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+}
+body.dark .cv-track-gapnote { color: #ffd54f; }
+
+/* A column with nothing to report must not look like a measured zero,
+   in the table any more than in the plot. */
+.cv-naval {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.cv-na td { background: var(--paper-sunken); color: var(--ink-faint); }
+.cv-filtered td { opacity: 0.55; }
+.cv-filtered td:first-child::after {
+  content: " \2298";
+  color: #b58900;
+}
+.cv-other { color: #8a6d00; }
+.cv-tie {
+  color: var(--ink-faint);
+  font-size: 0.8em;
+  margin-left: 2px;
+  cursor: help;
+}
+body.dark .cv-other { color: #ffd54f; }
+
+@media (max-width: 680px) {
+  .cv-track svg { height: 72px; }
+  .cv-track-head { font-size: 0.72rem; }
+}

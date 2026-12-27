@@ -80,5 +80,30 @@
       "Observed molecular weight, pI and GRAVY changes",
       "CSV and JSON export including the validation errors"
     ]
+  },
+  "conserva": {
+    "url": "https://danmuzata.github.io/tools/conserva.html",
+    "file": "conserva.html",
+    "name": "Conserva",
+    "title": "Conserva \u2014 conservation and alignment explorer | Danny Muzata",
+    "desc": "A free in-browser explorer for an alignment you already have. Per-column residue frequencies, gap fraction, consensus with a stated tie rule, Shannon entropy in bits and normalised conservation, with alignment columns mapped to any reference row's own residue numbering. Unweighted and descriptive: not an evolutionary rate. Nothing is uploaded.",
+    "body": "body_conserva.py",
+    "scripts": [
+      "conserva-core.js",
+      "conserva-ui.js"
+    ],
+    "features": [
+      "Per-column residue counts and frequencies",
+      "Shannon entropy in bits",
+      "Normalised conservation against the canonical alphabet size",
+      "Gap fraction per column",
+      "Consensus sequence with an explicit tie rule",
+      "Entropy, conservation and gap-fraction tracks",
+      "Adjustable gap threshold applied consistently everywhere",
+      "Centred smoothing window over included columns",
+      "Alignment columns mapped to reference residue numbering",
+      "Per-column and frequency CSV export",
+      "Consensus FASTA and JSON export"
+    ]
   }
 }

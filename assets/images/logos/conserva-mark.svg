@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 292" width="640" height="292"
+     role="img" aria-labelledby="conserva-mark-title">
+  <title id="conserva-mark-title">Four stacked alignment rows above a bar chart of conservation per column, where identical columns give tall bars and variable columns give short ones</title>
+
+  <!-- Four alignment rows. Columns 1-3 and 9-11 are identical (one colour),
+       columns 4-8 vary. The bar chart beneath is the conservation that
+       follows from exactly that pattern: tall where the column agrees. -->
+
+  <g>
+    <!-- conserved block, left -->
+    <g fill="#026fc2">
+      <rect x="40" y="34" width="22" height="18" rx="3"/><rect x="40" y="58" width="22" height="18" rx="3"/>
+      <rect x="40" y="82" width="22" height="18" rx="3"/><rect x="40" y="106" width="22" height="18" rx="3"/>
+      <rect x="70" y="34" width="22" height="18" rx="3"/><rect x="70" y="58" width="22" height="18" rx="3"/>
+      <rect x="70" y="82" width="22" height="18" rx="3"/><rect x="70" y="106" width="22" height="18" rx="3"/>
+      <rect x="100" y="34" width="22" height="18" rx="3"/><rect x="100" y="58" width="22" height="18" rx="3"/>
+      <rect x="100" y="82" width="22" height="18" rx="3"/><rect x="100" y="106" width="22" height="18" rx="3"/>
+    </g>
+    <!-- variable middle -->
+    <g>
+      <rect x="130" y="34" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="130" y="58" width="22" height="18" rx="3" fill="#7fb3dd"/>
+      <rect x="130" y="82" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="130" y="106" width="22" height="18" rx="3" fill="#d1495b"/>
+
+      <rect x="160" y="34" width="22" height="18" rx="3" fill="#d1495b"/>
+      <rect x="160" y="58" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="160" y="82" width="22" height="18" rx="3" fill="#7fb3dd"/>
+      <rect x="160" y="106" width="22" height="18" rx="3" fill="#b58900"/>
+
+      <rect x="190" y="34" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="190" y="58" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="190" y="82" width="22" height="18" rx="3" fill="#d1495b"/>
+      <rect x="190" y="106" width="22" height="18" rx="3" fill="#026fc2"/>
+
+      <!-- a gap column: outline, never a filled block -->
+      <rect x="220" y="34" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="220" y="58" width="22" height="18" rx="3" fill="none" stroke="#9fb4c7"
+            stroke-width="2" stroke-dasharray="4 3"/>
+      <rect x="220" y="82" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="220" y="106" width="22" height="18" rx="3" fill="none" stroke="#9fb4c7"
+            stroke-width="2" stroke-dasharray="4 3"/>
+
+      <rect x="250" y="34" width="22" height="18" rx="3" fill="#7fb3dd"/>
+      <rect x="250" y="58" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="250" y="82" width="22" height="18" rx="3" fill="#026fc2"/>
+      <rect x="250" y="106" width="22" height="18" rx="3" fill="#7fb3dd"/>
+    </g>
+    <!-- conserved block, right -->
+    <g fill="#026fc2">
+      <rect x="280" y="34" width="22" height="18" rx="3"/><rect x="280" y="58" width="22" height="18" rx="3"/>
+      <rect x="280" y="82" width="22" height="18" rx="3"/><rect x="280" y="106" width="22" height="18" rx="3"/>
+      <rect x="310" y="34" width="22" height="18" rx="3"/><rect x="310" y="58" width="22" height="18" rx="3"/>
+      <rect x="310" y="82" width="22" height="18" rx="3"/><rect x="310" y="106" width="22" height="18" rx="3"/>
+      <rect x="340" y="34" width="22" height="18" rx="3"/><rect x="340" y="58" width="22" height="18" rx="3"/>
+      <rect x="340" y="82" width="22" height="18" rx="3"/><rect x="340" y="106" width="22" height="18" rx="3"/>
+      <rect x="370" y="34" width="22" height="18" rx="3"/><rect x="370" y="58" width="22" height="18" rx="3"/>
+      <rect x="370" y="82" width="22" height="18" rx="3"/><rect x="370" y="106" width="22" height="18" rx="3"/>
+      <rect x="400" y="34" width="22" height="18" rx="3"/><rect x="400" y="58" width="22" height="18" rx="3"/>
+      <rect x="400" y="82" width="22" height="18" rx="3"/><rect x="400" y="106" width="22" height="18" rx="3"/>
+      <rect x="430" y="34" width="22" height="18" rx="3"/><rect x="430" y="58" width="22" height="18" rx="3"/>
+      <rect x="430" y="82" width="22" height="18" rx="3"/><rect x="430" y="106" width="22" height="18" rx="3"/>
+      <rect x="460" y="34" width="22" height="18" rx="3"/><rect x="460" y="58" width="22" height="18" rx="3"/>
+      <rect x="460" y="82" width="22" height="18" rx="3"/><rect x="460" y="106" width="22" height="18" rx="3"/>
+      <rect x="490" y="34" width="22" height="18" rx="3"/><rect x="490" y="58" width="22" height="18" rx="3"/>
+      <rect x="490" y="82" width="22" height="18" rx="3"/><rect x="490" y="106" width="22" height="18" rx="3"/>
+      <rect x="520" y="34" width="22" height="18" rx="3"/><rect x="520" y="58" width="22" height="18" rx="3"/>
+      <rect x="520" y="82" width="22" height="18" rx="3"/><rect x="520" y="106" width="22" height="18" rx="3"/>
+      <rect x="550" y="34" width="22" height="18" rx="3"/><rect x="550" y="58" width="22" height="18" rx="3"/>
+      <rect x="550" y="82" width="22" height="18" rx="3"/><rect x="550" y="106" width="22" height="18" rx="3"/>
+      <rect x="580" y="34" width="22" height="18" rx="3"/><rect x="580" y="58" width="22" height="18" rx="3"/>
+      <rect x="580" y="82" width="22" height="18" rx="3"/><rect x="580" y="106" width="22" height="18" rx="3"/>
+    </g>
+  </g>
+
+  <!-- conservation bars: tall where the column above agrees -->
+  <line x1="36" y1="252" x2="608" y2="252" stroke="#d8dde2" stroke-width="2"/>
+  <g fill="#2e7d32">
+    <rect x="40"  y="162" width="22" height="90" rx="2"/>
+    <rect x="70"  y="162" width="22" height="90" rx="2"/>
+    <rect x="100" y="162" width="22" height="90" rx="2"/>
+    <rect x="130" y="216" width="22" height="36" rx="2"/>
+    <rect x="160" y="228" width="22" height="24" rx="2"/>
+    <rect x="190" y="210" width="22" height="42" rx="2"/>
+    <rect x="220" y="234" width="22" height="18" rx="2"/>
+    <rect x="250" y="216" width="22" height="36" rx="2"/>
+    <rect x="280" y="162" width="22" height="90" rx="2"/>
+    <rect x="310" y="162" width="22" height="90" rx="2"/>
+    <rect x="340" y="162" width="22" height="90" rx="2"/>
+    <rect x="370" y="162" width="22" height="90" rx="2"/>
+    <rect x="400" y="162" width="22" height="90" rx="2"/>
+    <rect x="430" y="162" width="22" height="90" rx="2"/>
+    <rect x="460" y="162" width="22" height="90" rx="2"/>
+    <rect x="490" y="162" width="22" height="90" rx="2"/>
+    <rect x="520" y="162" width="22" height="90" rx="2"/>
+    <rect x="550" y="162" width="22" height="90" rx="2"/>
+    <rect x="580" y="162" width="22" height="90" rx="2"/>
+  </g>
+</svg>

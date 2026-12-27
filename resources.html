@@ -74,7 +74,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=df0a8713">
+<link rel="stylesheet" href="assets/css/style.css?v=c7550f88">
 </head>
 
 <body>
@@ -424,6 +424,26 @@
         Then it reports the observed substitutions, indels, a variant-by-position matrix that
         keeps missing data apart from wild type, and the changes in weight, pI and hydropathy.
         Descriptive only, and no effect prediction. Nothing is uploaded.
+      </p>
+    </div>
+  </a>
+
+  <a class="resource-feature" href="tools/conserva.html">
+    <div class="resource-feature-plate">
+      <img src="assets/images/logos/conserva-mark.svg" width="640" height="292" loading="lazy"
+           alt="Four stacked alignment rows above a bar chart of conservation, tall where the columns agree">
+    </div>
+    <div class="resource-feature-body">
+      <span class="resource-feature-status">Live &middot; Runs in your browser</span>
+      <h2>Conserva &mdash; Conservation and alignment explorer</h2>
+      <p>
+        Explore the variation in an alignment you already have. Paste an aligned FASTA and it
+        reports, for every column, which residues are present and in what proportion, how much
+        of the column is gap, the consensus with an explicit tie rule, and Shannon entropy in
+        bits alongside normalised conservation. Pick any row as the reference and the alignment
+        columns are mapped to that sequence&rsquo;s own residue numbering, kept strictly apart
+        from the column numbers. Entropy is cross-checked against scipy. It is an unweighted
+        description of your sample, not an evolutionary rate. Nothing is uploaded.
       </p>
     </div>
   </a>
