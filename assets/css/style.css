@@ -2405,3 +2405,17 @@ body.dark .dna-seq mark .orf-stop { color: #ff9b9b; }
 }
 .dna-codon--preferred { border-left: 2px solid var(--azure); }
 .dna-codon--preferred .dna-codon-rscu { color: var(--azure); }
+
+/* A plot's numbers, available as a table for anyone who cannot read the
+   figure, collapsed so it does not crowd the page. */
+.dna-details { margin-top: 12px; }
+.dna-details > summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  padding: 4px 0;
+}
+.dna-details > summary:hover { color: var(--azure); }
+.dna-details[open] > summary { margin-bottom: 8px; }
+.dna-details .dna-table-wrap { max-height: 320px; overflow-y: auto; }

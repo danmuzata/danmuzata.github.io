@@ -600,17 +600,28 @@
 
   /* GC along the sequence, for the plot. Defaults scale with length so a
      200 bp insert and a 50 kb contig both give a readable number of points. */
+  /* GC along the sequence. A window with no unambiguous bases has no GC
+     content, so its point is dropped rather than plotted as zero: a run of
+     Ns is not a GC-free region. A window longer than the sequence is
+     clamped to it, and the clamp is reported rather than applied quietly. */
   function gcWindow(dna, window, step) {
     var L = dna.length;
+    var requested = window || null;
     if (!window) window = Math.max(10, Math.min(500, Math.round(L / 20)));
-    if (window > L) window = L;
+    var clamped = false;
+    if (window > L) { window = L; clamped = true; }
+    if (window < 1) window = 1;
     if (!step) step = Math.max(1, Math.floor(window / 4));
-    var points = [];
+    var points = [], skipped = 0;
     for (var i = 0; i + window <= L; i += step) {
       var gc = gcContent(dna.substr(i, window));
-      points.push({ position: i + Math.floor(window / 2) + 1, gc: gc === null ? 0 : gc });
+      if (gc === null) { skipped++; continue; }
+      points.push({ position: i + Math.floor(window / 2) + 1, gc: gc });
     }
-    return { window: window, step: step, points: points };
+    return {
+      window: window, step: step, points: points,
+      requested: requested, clamped: clamped, skipped: skipped
+    };
   }
 
   /* ---------------------------------------------------------------- misc */

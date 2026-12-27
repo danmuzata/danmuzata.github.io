@@ -21,6 +21,35 @@
   var AA_RESIDUE = {"A": 71.0779, "C": 103.1429, "D": 115.0874, "E": 129.114, "F": 147.1738, "G": 57.0513, "H": 137.1393, "I": 113.1576, "K": 128.1723, "L": 113.1576, "M": 131.196, "N": 114.1026, "P": 97.1152, "Q": 128.1292, "R": 156.1857, "S": 87.0773, "T": 101.1039, "V": 99.131, "W": 186.2099, "Y": 163.1732};
   var WATER = 18.0153;
 
+  /* Monoisotopic masses, generated from Biopython 1.86 by
+     scripts/gen_mono.py. Residue mass = free amino acid - monoisotopic water.
+     Monoisotopic mass uses the lightest stable isotope of each element and is
+     what a high-resolution mass spectrometer reports for a small peptide;
+     average mass uses isotopic abundances and is what a protein is weighed as. */
+  var WATER_MONO = 18.0105646;
+  var AA_RESIDUE_MONO = {
+    A: 71.037113,
+    C: 103.009184,
+    D: 115.026943,
+    E: 129.042593,
+    F: 147.068414,
+    G: 57.021463,
+    H: 137.058912,
+    I: 113.084064,
+    K: 128.094963,
+    L: 113.084064,
+    M: 131.040484,
+    N: 114.042927,
+    P: 97.052764,
+    Q: 128.058577,
+    R: 156.101111,
+    S: 87.032028,
+    T: 101.047678,
+    V: 99.068414,
+    W: 186.079313,
+    Y: 163.063328
+  };
+
   // Kyte & Doolittle 1982 hydropathy
   var KD = {"A": 1.8, "C": 2.5, "D": -3.5, "E": -3.5, "F": 2.8, "G": -0.4, "H": -3.2, "I": 4.5, "K": -3.9, "L": 3.8, "M": 1.9, "N": -3.5, "P": -1.6, "Q": -3.5, "R": -4.5, "S": -0.8, "T": -0.7, "V": 4.2, "W": -0.9, "Y": -1.3};
 
@@ -229,12 +258,25 @@
 
   /* ----------------------------------------------------------- the basics */
 
-  function molecularWeight(protein) {
+  function molecularWeight(protein, opts) {
+    if (opts && opts.monoisotopic) return molecularWeightMono(protein);
     var seq = protein.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, "");
     if (!seq.length) return null;
     var sum = 0;
     for (var i = 0; i < seq.length; i++) sum += AA_RESIDUE[seq.charAt(i)];
     return sum + WATER;
+  }
+
+  /* Monoisotopic mass uses the lightest stable isotope of each element,
+     which is what a high-resolution instrument reports for a peptide.
+     Average mass, above, uses isotopic abundances and is what the whole
+     protein weighs. Both add one water for the free termini. */
+  function molecularWeightMono(protein) {
+    var seq = String(protein || "").toUpperCase().replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, "");
+    if (!seq.length) return null;
+    var sum = 0;
+    for (var i = 0; i < seq.length; i++) sum += AA_RESIDUE_MONO[seq.charAt(i)];
+    return sum + WATER_MONO;
   }
 
   function molecularFormula(protein) {
@@ -332,11 +374,27 @@
     return positive - negative;
   }
 
+  /* Isoelectric point by bisection.
+
+     The bracket is the full pH 0-14 range rather than Biopython's 4.05-12.
+     That narrower window silently returns its own boundary for sequences
+     whose pI lies outside it: poly-arginine came back as 11.99997, which is
+     the ceiling, not an answer. Inside the window both brackets converge on
+     the same root, so ordinary proteins are unaffected.
+
+     If the charge does not change sign across the whole range there is no
+     pI under this model, and null is returned rather than a boundary. */
   function isoelectricPoint(protein) {
     var seq = protein.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, "");
     if (!seq.length) return null;
-    // bisection over the same bracket Biopython uses
-    var min = 4.05, max = 12, pH = 7.775;
+
+    var min = 0, max = 14;
+    var qLow = chargeAtPH(seq, min), qHigh = chargeAtPH(seq, max);
+    if (qLow === null || qHigh === null) return null;
+    // the root must be bracketed: positive at low pH, negative at high pH
+    if (qLow <= 0 || qHigh >= 0) return null;
+
+    var pH = (min + max) / 2;
     while (max - min > 0.0001) {
       if (chargeAtPH(seq, pH) > 0) min = pH; else max = pH;
       pH = (min + max) / 2;
@@ -396,46 +454,93 @@
   /* Returns peptides with 1-based coordinates, mass and pI. missedCleavages
      adds the longer peptides you get when a site is skipped, which is what a
      real digest produces and what a search engine expects. */
-  function digest(protein, enzymeId, missedCleavages) {
+  /* In-silico digest.
+
+     opts: { missed, monoisotopic, minLength, maxLength }
+
+     Peptides at 0 missed cleavages tile the protein exactly: their spans
+     are contiguous and their masses sum to the protein plus one water per
+     bond broken. Peptides WITH missed cleavages overlap those, so the two
+     sets must never be mixed when checking that identity. `fullDigest`
+     below holds only the 0-missed set, which is the one that tiles. */
+  function digest(protein, enzymeId, opts) {
+    if (typeof opts === "number") opts = { missed: opts };
+    opts = opts || {};
     var seq = protein.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, "");
     var enz = enzymeById(enzymeId);
-    var missed = Math.max(0, Math.min(5, missedCleavages || 0));
-    if (!seq.length) return { enzyme: enz, peptides: [], sites: 0 };
+    var missed = Math.max(0, Math.min(5, opts.missed || 0));
+    var mono = !!opts.monoisotopic;
+    var minLen = typeof opts.minLength === "number" ? opts.minLength : 0;
+    var maxLen = typeof opts.maxLength === "number" ? opts.maxLength : Infinity;
+    var massOf = function (s) { return mono ? molecularWeightMono(s) : molecularWeight(s); };
+
+    if (!seq.length) {
+      return { enzyme: enz, peptides: [], fullDigest: [], sites: 0, missed: missed,
+               monoisotopic: mono, length: 0, coverage: null, filtered: 0,
+               minLength: minLen, maxLength: maxLen };
+    }
 
     // cut positions: index of the first residue of the next peptide
     var cuts = [0];
     for (var i = 0; i < seq.length - 1; i++) {
-      var hit = false;
       if (enz.after) {
-        hit = enz.after.indexOf(seq.charAt(i)) !== -1 &&
-              (!enz.notBefore || enz.notBefore.indexOf(seq.charAt(i + 1)) === -1);
-        if (hit) cuts.push(i + 1);
+        if (enz.after.indexOf(seq.charAt(i)) !== -1 &&
+            (!enz.notBefore || enz.notBefore.indexOf(seq.charAt(i + 1)) === -1)) cuts.push(i + 1);
       } else if (enz.before) {
-        hit = enz.before.indexOf(seq.charAt(i + 1)) !== -1;
-        if (hit) cuts.push(i + 1);
+        if (enz.before.indexOf(seq.charAt(i + 1)) !== -1) cuts.push(i + 1);
       }
     }
     cuts.push(seq.length);
 
-    var peptides = [];
+    var all = [], full = [];
     for (var a = 0; a < cuts.length - 1; a++) {
       for (var m = 0; m <= missed && a + 1 + m < cuts.length; m++) {
-        var start = cuts[a], end = cuts[a + 1 + m];
-        var pep = seq.slice(start, end);
+        var s0 = cuts[a], e0 = cuts[a + 1 + m];
+        var pep = seq.slice(s0, e0);
         if (!pep) continue;
-        peptides.push({
-          start: start + 1,
-          end: end,
+        var rec = {
+          start: s0 + 1,
+          end: e0,
           length: pep.length,
           missed: m,
           sequence: pep,
-          mass: molecularWeight(pep),
+          mass: massOf(pep),
+          monoisotopic: mono,
           pi: isoelectricPoint(pep)
-        });
+        };
+        all.push(rec);
+        if (m === 0) full.push(rec);
       }
     }
-    return { enzyme: enz, peptides: peptides, sites: cuts.length - 2 };
+
+    var kept = all.filter(function (q) { return q.length >= minLen && q.length <= maxLen; });
+
+    /* Coverage: the share of residues that appear in at least one kept
+       peptide. With filters off this is 1; with a length filter it says how
+       much of the protein you would actually see. */
+    var seen = new Array(seq.length);
+    kept.forEach(function (q) {
+      for (var j = q.start - 1; j < q.end; j++) seen[j] = 1;
+    });
+    var covered = 0;
+    for (var k = 0; k < seq.length; k++) if (seen[k]) covered++;
+
+    return {
+      enzyme: enz,
+      peptides: kept,
+      fullDigest: full,
+      sites: cuts.length - 2,
+      missed: missed,
+      monoisotopic: mono,
+      length: seq.length,
+      coverage: seq.length ? covered / seq.length : null,
+      coveredResidues: covered,
+      filtered: all.length - kept.length,
+      minLength: minLen,
+      maxLength: maxLen === Infinity ? null : maxLen
+    };
   }
+
 
   /* ---------------------------------------------------------------- misc */
 
@@ -458,6 +563,9 @@
     readingIsAmbiguous: readingIsAmbiguous,
     composition: composition,
     molecularWeight: molecularWeight,
+    molecularWeightMono: molecularWeightMono,
+    WATER: WATER,
+    WATER_MONO: WATER_MONO,
     molecularFormula: molecularFormula,
     aromaticity: aromaticity,
     gravy: gravy,

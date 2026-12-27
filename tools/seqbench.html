@@ -79,7 +79,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=62a59a9c">
+<link rel="stylesheet" href="../assets/css/style.css?v=dd08a0ca">
 </head>
 
 <body>
@@ -370,7 +370,9 @@
     <div class="dna-controls">
       <button type="button" class="dna-btn" id="cdAnalyze">Analyze</button>
       <button type="button" class="dna-btn dna-btn--ghost" id="cdExampleDna">Example gene</button>
+      <button type="button" class="dna-btn dna-btn--ghost" id="cdExampleRna">Example RNA</button>
       <button type="button" class="dna-btn dna-btn--ghost" id="cdExampleProtein">Example protein</button>
+      <button type="button" class="dna-btn dna-btn--ghost" id="cdExampleMulti">Example multi-FASTA</button>
       <button type="button" class="dna-btn dna-btn--ghost" id="cdClear">Clear</button>
       <label class="dna-opt" for="cdType">
         Read as
@@ -399,6 +401,14 @@
       <label class="dna-opt dna-opt--check" for="cdAltStarts">
         <input type="checkbox" id="cdAltStarts">
         Alternative start codons
+      </label>
+      <label class="dna-opt" for="cdWinSize">
+        Sliding window
+        <input type="number" id="cdWinSize" min="0" max="5000" step="1" value="0"
+               title="window length in bases; 0 chooses from the sequence length">
+        step
+        <input type="number" id="cdWinStep" min="0" max="5000" step="1" value="0"
+               title="step in bases; 0 uses a quarter of the window">
       </label>
     </div>
 
@@ -439,11 +449,15 @@
 
     <div class="dna-methods">
       <p class="dna-method">
-        <b>GC content, skew and Tm.</b> GC over unambiguous bases only, so masking does not
-        drag the percentage down. <code>GC skew = (G&minus;C)/(G+C)</code>. Melting temperature
-        uses the Wallace rule under 14 nt and
-        <code>64.9 + 41&times;(G+C&minus;16.4)/N</code> above it; both ignore salt and strand
-        concentration.
+        <b>GC content, skew and Tm.</b> GC is computed over unambiguous bases only, so masking
+        does not drag the percentage down, and a window with no unambiguous bases is left out of
+        the plot rather than drawn as zero. <code>GC skew = (G&minus;C)/(G+C)</code>. Melting
+        temperature is a <b>simple empirical approximation</b>: the Wallace rule
+        (<code>2&times;(A+T) + 4&times;(G+C)</code>) below 14 nt, and
+        <code>64.9 + 41&times;(G+C&minus;16.4)/N</code> above it. Both assume a perfectly matched
+        duplex and ignore salt, magnesium, strand concentration, mismatches and secondary
+        structure. It is an order-of-magnitude guide, not a measured Tm and not a validated
+        basis for designing an assay.
       </p>
       <p class="dna-method">
         <b>Undefined residues and coverage.</b> X, B, Z, J, U and O have no single side chain,
@@ -502,10 +516,17 @@
         every sequence it tries.
       </p>
       <p class="dna-method">
-        <b>Theoretical pI and net charge.</b> The isoelectric point is found by Henderson&ndash;Hasselbalch over the ionisable
+        <b>Theoretical pI and net charge.</b> Ionisable groups are the N- and C-termini and the
+        side chains of C, D, E, H, K, R and Y; residues without a defined side chain are
+        excluded. The isoelectric point is found by Henderson&ndash;Hasselbalch over the ionisable
         groups, using the Bjellqvist pKa set with the N- and C-terminal corrections, solved by
         bisection. This is the calculation Expasy&rsquo;s ProtParam and Biopython both perform;
-        it ignores structure, so a buried residue is treated the same as an exposed one.
+        it ignores structure, so a buried residue is treated the same as an exposed one. The
+        search runs over the whole pH 0&ndash;14 range rather than the narrower window some
+        implementations use, because that window returns its own boundary for strongly charged
+        sequences: poly-arginine comes back as exactly 12.00 from a 4.05&ndash;12 search, which is
+        the edge of the search and not an answer. If the net charge does not change sign anywhere
+        in 0&ndash;14 there is no pI under this model, and none is reported.
       </p>
       <p class="dna-method">
         <b>Extinction coefficient.</b> Gill &amp; von Hippel 1989:
@@ -529,16 +550,42 @@
         helix &mdash; a hint to look closer, not a prediction.
       </p>
       <p class="dna-method">
-        <b>Secondary-structure fractions.</b> The proportion of residues that favour helix
-        (E, M, A, L, K), turn (N, P, G, S, D) and sheet (V, I, Y, F, W, L, T). These sets
-        overlap, so the three do not sum to one. This is composition, not a structure
-        prediction.
+        <b>Secondary-structure fractions.</b> The proportion of residues that <i>favour</i> helix
+        (E, M, A, L, K), turn (N, P, G, S, D) and sheet (V, I, Y, F, W, L, T). These are
+        <b>composition-based propensities</b>: a count of residue types, nothing more. The sets
+        overlap, so the three do not sum to one, and no position is being assigned to a
+        structure. This is not a secondary-structure prediction and nothing like a structure
+        model.
+      </p>
+      <p class="dna-method">
+        <b>Average and monoisotopic mass.</b> Average mass weights each element by the natural
+        abundance of its isotopes and is what an intact protein weighs. Monoisotopic mass uses
+        the lightest stable isotope of each element and is what a high-resolution instrument
+        reports for a peptide. Both are offered in the digest; both add one water for the free
+        termini. Peptide masses are <b>neutral</b> masses &mdash; no ion, adduct or charge state
+        is assumed, so they are not <i>m/z</i> values.
       </p>
       <p class="dna-method">
         <b>In-silico digest.</b> Specificity rules as the standard references state them,
         including the proline rule &mdash; trypsin does not cut K&ndash;P or R&ndash;P. Peptide
-        masses and pIs use the same functions as the whole protein, and the suite checks that
-        the peptide masses sum back to the protein plus one water per bond broken.
+        masses and pIs use the same functions as the whole protein. The enzyme, its cleavage
+        rule and its excluded contexts are printed with the results and carried into the exports,
+        along with the missed-cleavage count. Peptide length filters and sequence coverage show
+        how much of the protein you would actually observe. The zero-missed peptides tile the
+        protein exactly, and the suite checks their masses sum to the protein plus one water per
+        bond broken; peptides carrying missed cleavages overlap that set, so the two are never
+        mixed when checking it.
+      </p>
+      <p class="dna-method">
+        <b>Exports and reproducibility.</b> Besides the text report and FASTA, results download
+        as CSV and JSON. Both carry the analysis settings, the coordinate conventions, the
+        versions of every reference table used, the accepted and excluded counts, and the same
+        warnings shown on the page &mdash; so a file can be read months later without guessing
+        how it was produced. Unavailable values are <code>null</code> in JSON and empty in CSV,
+        never zero. Every plot&rsquo;s points are exported, and are also available as a table
+        beneath the figure for anyone who cannot read the graphic. Cells beginning with
+        <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code> are escaped on the way
+        out, so a hostile FASTA header cannot become a live formula in a spreadsheet.
       </p>
       <p class="dna-method">
         <b>Why the arrow only points one way.</b> A protein cannot be walked back to a gene
@@ -568,9 +615,9 @@
 </footer>
 
 
-<script src="../assets/js/nucleotide-analyzer.js?v=9713cb90"></script>
-<script src="../assets/js/protein-analyzer.js?v=0891fd9e"></script>
-<script src="../assets/js/seqbench-ui.js?v=53736711"></script>
+<script src="../assets/js/nucleotide-analyzer.js?v=13f23e82"></script>
+<script src="../assets/js/protein-analyzer.js?v=5a0e9650"></script>
+<script src="../assets/js/seqbench-ui.js?v=039d8f7e"></script>
 
 <script>
 (function () {

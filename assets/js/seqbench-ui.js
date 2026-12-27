@@ -33,6 +33,24 @@
     "AAC"
   ].join("\n");
 
+  /* The same synthetic gene as mRNA, so the RNA entry point can be tried
+     without hand-editing T to U. */
+  var EXAMPLE_RNA = ">synthetic_demo_mRNA | transcribed from the example gene\n" +
+    EXAMPLE_DNA.split("\n").slice(1).join("\n").replace(/T/g, "U");
+
+  /* Four short records, deliberately mixed, to show that records are kept
+     apart and that type detection is per record. */
+  var EXAMPLE_MULTI = [
+    ">rec1_gene | synthetic, 60 bp, contains a short ORF",
+    "ATGAAACCCGGGTTTACTAGCCATCATTGGAAACGCTAACTGATTACCGGTTAATAGCCA",
+    ">rec2_gene | synthetic, 48 bp, GC-rich",
+    "ATGGCCGGCGCCGGCCTGCTGGCCGGCGCCTGCGGCCTGTGGTGCTAA",
+    ">rec3_gene | synthetic, 45 bp, AT-rich",
+    "ATGAAATTTAAATTTAAATTTAAAATTATTTAAATTTAAATTTTAA",
+    ">rec4_gene | synthetic, 36 bp, no stop in frame 1",
+    "ATGCATCATCATCATCATCATCATCATCATCATCAT"
+  ].join("\n");
+
   /* Human ubiquitin, UniProt P0CG48 residues 1-76: a short, very well
      characterised protein, useful because its published figures are easy to
      look up and check this page against. */
@@ -170,14 +188,30 @@
     body += panel("Base composition", dna.length + " bases",
       '<div class="dna-bars">' + bars + "</div>");
 
-    var w = N.gcWindow(dna);
+    var w = N.gcWindow(dna, windowState.size || undefined, windowState.step || undefined);
     if (w.points.length > 1) {
-      body += panel("GC content along the sequence", w.window + " bp window, " + w.step + " bp step",
+      body += panel("GC content along the sequence",
+        w.window + " bp window, " + w.step + " bp step",
         linePlot({
           points: w.points.map(function (p) { return { x: p.position, y: p.gc }; }),
           yMin: 0, yMax: 100, yTicks: [0, 25, 50, 75, 100], yLabel: "% GC",
           zeroLine: gc, label: "GC content along the sequence"
-        }));
+        }) +
+        '<p class="dna-hint">The dashed line is the whole-sequence GC of ' + num(gc, 1) +
+        "%. Each point is the GC of one window, plotted at its midpoint. " +
+        "Window and step are set in the controls above; a window longer than the sequence " +
+        "yields no points and the plot is omitted.</p>" +
+        '<details class="dna-details"><summary>Plotted values as a table</summary>' +
+        '<div class="dna-table-wrap"><table class="dna-table"><thead><tr><th>Position (bp)</th>' +
+        "<th>GC (%)</th></tr></thead><tbody>" +
+        w.points.map(function (q) {
+          return "<tr><td>" + int(q.position) + "</td><td>" + num(q.gc, 2) + "</td></tr>";
+        }).join("") + "</tbody></table></div></details>");
+    } else {
+      body += panel("GC content along the sequence", "",
+        '<p class="dna-empty">The sliding window (' +
+        (windowState.size || "auto") + " bp) is longer than this sequence, so there is " +
+        "nothing to plot. Reduce the window size in the controls above.</p>");
     }
 
     body += panel("Reverse complement", "5\u2032\u21923\u2032 on the other strand",
@@ -370,6 +404,12 @@
       '<select id="cdEnzyme" class="dna-select">' + enzOptions + "</select></label>" +
       '<label class="dna-opt" for="cdMissed">Missed cleavages ' +
       '<input type="number" id="cdMissed" min="0" max="3" step="1" value="' + digestState.missed + '"></label>' +
+      '<label class="dna-opt" for="cdPepMin">Peptide length ' +
+      '<input type="number" id="cdPepMin" min="0" max="500" step="1" value="' + digestState.minLength + '" title="minimum, 0 for no limit"> to ' +
+      '<input type="number" id="cdPepMax" min="0" max="500" step="1" value="' + digestState.maxLength + '" title="maximum, 0 for no limit"> aa</label>' +
+      '<label class="dna-opt dna-opt--check" for="cdMono">' +
+      '<input type="checkbox" id="cdMono"' + (digestState.monoisotopic ? " checked" : "") + '>' +
+      "Monoisotopic mass</label>" +
       "</div><div id=\"cdDigestOut\"></div>");
 
     return body;
@@ -379,7 +419,8 @@
     }
   }
 
-  var digestState = { enzyme: "trypsin", missed: 0 };
+  var digestState = { enzyme: "trypsin", missed: 0, monoisotopic: false,
+                      minLength: 0, maxLength: 0 };
 
   /* Every analysis setting in one place, so the report and the exports can
      state exactly what produced the numbers. */
@@ -395,33 +436,79 @@
   function renderDigest(protein) {
     var out = $("cdDigestOut");
     if (!out) return;
-    var d = P.digest(protein, digestState.enzyme, digestState.missed);
+    var d = P.digest(protein, digestState.enzyme, {
+      missed: digestState.missed,
+      monoisotopic: digestState.monoisotopic,
+      minLength: digestState.minLength || 0,
+      maxLength: digestState.maxLength || Infinity
+    });
     if (!d.peptides.length) {
-      out.innerHTML = '<p class="dna-empty">No peptides.</p>';
+      out.innerHTML = '<p class="dna-empty">No peptides match these settings.</p>';
       return;
     }
     var sorted = d.peptides.slice().sort(function (a, b) { return a.start - b.start || a.end - b.end; });
-    var rows = sorted.slice(0, 200).map(function (p) {
-      return "<tr><td>" + int(p.start) + "\u2013" + int(p.end) + "</td><td>" + p.length +
-        "</td><td>" + num(p.mass, 2) + "</td><td>" + num(p.pi, 2) + "</td><td>" + p.missed +
-        '</td><td class="dna-td-seq">' + esc(p.sequence) + "</td></tr>";
+    var rows = sorted.slice(0, 200).map(function (q) {
+      return "<tr><td>" + int(q.start) + "\u2013" + int(q.end) + "</td><td>" + q.length +
+        "</td><td>" + num(q.mass, d.monoisotopic ? 4 : 2) + "</td><td>" + num(q.pi, 2) +
+        "</td><td>" + q.missed + '</td><td class="dna-td-seq">' + esc(q.sequence) + "</td></tr>";
     }).join("");
-    var lengths = sorted.map(function (p) { return p.length; });
+    var lengths = sorted.map(function (q) { return q.length; });
+
+    /* The reconstruction identity holds only for the zero-missed set, which
+       tiles the protein. Peptides with missed cleavages overlap it, so
+       mixing the two and summing masses is meaningless. */
+    var rule = d.enzyme.before
+      ? "cuts before " + d.enzyme.before.split("").join(", ")
+      : "cuts after " + d.enzyme.after.split("").join(", ") +
+        (d.enzyme.notBefore ? ", but not before " + d.enzyme.notBefore.split("").join(" or ") : "");
+
     out.innerHTML =
-      '<p class="dna-hint">' + d.sites + " cleavage site" + (d.sites === 1 ? "" : "s") + ", " +
-      d.peptides.length + " peptide" + (d.peptides.length === 1 ? "" : "s") +
-      " at " + digestState.missed + " missed cleavage" + (digestState.missed === 1 ? "" : "s") +
+      '<p class="dna-hint"><b>' + esc(d.enzyme.name) + "</b> \u2014 " + esc(rule) + ". " +
+      d.sites + " cleavage site" + (d.sites === 1 ? "" : "s") + " in " + int(d.length) +
+      " residues, giving " + d.fullDigest.length + " peptide" +
+      (d.fullDigest.length === 1 ? "" : "s") + " at zero missed cleavages. Showing " +
+      d.peptides.length + " at up to " + d.missed + " missed cleavage" +
+      (d.missed === 1 ? "" : "s") +
+      (d.filtered ? ", with " + d.filtered + " outside the length filter" : "") +
       ". Shortest " + Math.min.apply(null, lengths) + " aa, longest " +
-      Math.max.apply(null, lengths) + " aa." +
-      (sorted.length > 200 ? " Showing the first 200." : "") + "</p>" +
+      Math.max.apply(null, lengths) + " aa. Sequence coverage " +
+      num(d.coverage * 100, 1) + "%." +
+      (sorted.length > 200 ? " The table shows the first 200." : "") + "</p>" +
+      '<p class="dna-hint">Masses are <b>' +
+      (d.monoisotopic ? "monoisotopic" : "average") + "</b> " +
+      (d.monoisotopic
+        ? "(lightest stable isotope of each element), which is what a high-resolution instrument reports for a peptide."
+        : "(weighted by isotopic abundance), which is what the intact protein weighs.") +
+      " Each peptide is neutral and carries one water; no ion or adduct is assumed, so these are " +
+      "not <i>m/z</i> values. The zero-missed peptides tile the protein exactly and their masses " +
+      "sum to the protein plus one water per bond broken; peptides with missed cleavages overlap " +
+      "them, so the two sets must not be mixed when checking that.</p>" +
       '<div class="dna-table-wrap"><table class="dna-table"><thead><tr>' +
       "<th>Position</th><th>aa</th><th>Mass (Da)</th><th>pI</th><th>Missed</th><th>Peptide</th>" +
       "</tr></thead><tbody>" + rows + "</tbody></table></div>";
   }
 
+
   /* ------------------------------------------------------------ assembly */
 
-  var state = { protein: "", name: "sequence", report: "", record: 0 };
+  var VERSION = "1.1.0";
+  var windowState = { size: 0, step: 0 };   // 0 means "choose from the length"
+  var state = { protein: "", name: "sequence", report: "", record: 0, last: null };
+
+  /* ---- CSV safety -------------------------------------------------------
+     A cell beginning =, +, -, @, tab or CR is executed as a formula when the
+     file is opened in Excel, Numbers or Sheets. A FASTA header is attacker-
+     supplied text, so every cell is prefixed with an apostrophe in that case
+     and quoted. This is the standard mitigation, applied on the way out. */
+  function csvCell(v) {
+    if (v === null || v === undefined) return "";
+    var s = String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function csvRows(rows) {
+    return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+  }
 
   function stageBlock(id, step, title, subtitle, bodyHtml) {
     return '<div class="card dna-stage" id="' + id + '">' +
@@ -475,6 +562,18 @@
         "% A/C/G/T/U/N). Use <b>Read as</b> above to force a different reading.");
     }
 
+    /* The other direction, which used to pass without comment: a sequence
+       that is mostly A/C/G/T/U/N but carries a few other letters falls
+       below the nucleotide threshold and is read as protein. That is often
+       a nucleotide sequence with typos in it, so it is worth saying. */
+    if (choice === "auto" && kind === "protein" && detected.confidence < 0.5) {
+      var ntPct = (1 - detected.confidence) * 100;
+      msgs += notice("warn", "Read as a <b>protein</b>, but " + num(ntPct, 0) +
+        "% of these characters are nucleotide codes. If this is meant to be DNA or RNA, the " +
+        "remaining characters are stray and the reading frame will be wrong \u2014 check them, " +
+        "or force the reading with <b>Read as</b> above.");
+    }
+
     /* A, C, G and T are all amino acid codes too, so an ACGT-only string is
        a valid peptide as well as valid DNA. The DNA reading is almost always
        the intended one, which is why this is a note and not a prompt \u2014 but
@@ -524,6 +623,12 @@
       }
       state.protein = pp.defined;
       state.name = pp.header || "protein";
+      state.last = {
+        kind: "protein", cfg: settings(),
+        rawLength: pp.rawLength, parsedLength: pp.parsedLength,
+        coverage: pp.coverage, orfs: [], usage: null, gcPoints: [],
+        warnings: collectWarnings(msgs)
+      };
       setFlow(["protein"]);
       html += recordBanner(pp.records, pp.recordIndex);
       html += notice("", "The arrow in the central dogma runs one way. From a protein sequence " +
@@ -560,6 +665,16 @@
 
       state.protein = chosen.protein;
       state.name = np.header || "sequence";
+      state.last = {
+        kind: np.isRNA ? "rna" : "dna", cfg: cfg,
+        rawLength: np.rawLength, parsedLength: np.parsedLength,
+        coverage: P.parseProtein(chosen.protein).coverage,
+        orfs: orfs,
+        usage: chosen.orf ? N.codonUsage(chosen.orf.nt, { code: cfg.code }) : null,
+        gcPoints: N.gcWindow(dna, windowState.size || undefined,
+                             windowState.step || undefined).points,
+        warnings: collectWarnings(msgs)
+      };
       setFlow(["dna", "rna", "protein"]);
       html += recordBanner(np.records, np.recordIndex);
 
@@ -574,9 +689,15 @@
     messages.innerHTML = msgs;
     html += '<div class="card"><div class="dna-panel-head"><h3>Take it with you</h3></div>' +
       '<div class="dna-controls">' +
-      '<button type="button" class="dna-btn dna-btn--ghost" id="cdDownloadReport">Download report (.txt)</button>' +
-      '<button type="button" class="dna-btn dna-btn--ghost" id="cdDownloadFasta">Download FASTA</button>' +
-      "</div></div>";
+      '<button type="button" class="dna-btn dna-btn--ghost" id="cdDownloadReport">Report (.txt)</button>' +
+      '<button type="button" class="dna-btn dna-btn--ghost" id="cdDownloadCsv">Data (.csv)</button>' +
+      '<button type="button" class="dna-btn dna-btn--ghost" id="cdDownloadJson">Results (.json)</button>' +
+      '<button type="button" class="dna-btn dna-btn--ghost" id="cdDownloadFasta">Protein (.fasta)</button>' +
+      "</div>" +
+      '<p class="dna-hint">The CSV and JSON carry the settings, reference-table versions, ' +
+      "coordinate conventions and warnings alongside the numbers, so a file can be read months " +
+      "later without guessing how it was made. Values that are unavailable are null in JSON and " +
+      "empty in CSV, never zero.</p></div>";
 
     results.innerHTML = html;
     results.hidden = false;
@@ -753,8 +874,171 @@
     return L.join("\n");
   }
 
-  function download(filename, text) {
-    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  /* The shared result shape from the brief: what was run, on what, with
+     which settings and reference-table versions, and what came out. Null
+     means unavailable; it is never stood in for by zero. */
+  /* The notices shown to the reader, as plain strings, so an export says
+     the same things the page does. */
+  function collectWarnings(html) {
+    var box = document.createElement("div");
+    box.innerHTML = html || "";
+    return [].map.call(box.querySelectorAll(".dna-notice"), function (el) {
+      return el.textContent.replace(/\s+/g, " ").trim();
+    });
+  }
+
+  function resultObject() {
+    var L = state.last || {};
+    var p = state.protein || "";
+    var cfg = L.cfg || settings();
+    var d = p ? P.digest(p, digestState.enzyme, {
+      missed: digestState.missed, monoisotopic: digestState.monoisotopic,
+      minLength: digestState.minLength || 0,
+      maxLength: digestState.maxLength || Infinity
+    }) : null;
+    var pi = p ? P.isoelectricPoint(p) : null;
+    var ec = p ? P.extinctionCoefficient(p) : null;
+    var ss = p ? P.secondaryStructureFraction(p) : null;
+    var f = p ? P.molecularFormula(p) : null;
+
+    return {
+      tool: "seqbench",
+      version: VERSION,
+      generated: new Date().toISOString(),
+      settings: {
+        readAs: L.kind || null,
+        geneticCode: cfg.code,
+        geneticCodeName: N.codeTable(cfg.code).name,
+        orfMode: cfg.mode,
+        orfMinAa: cfg.minAa,
+        alternativeStarts: cfg.altStarts,
+        digestEnzyme: d ? d.enzyme.id : null,
+        digestMissedCleavages: digestState.missed,
+        massType: digestState.monoisotopic ? "monoisotopic" : "average",
+        peptideMinLength: digestState.minLength || null,
+        peptideMaxLength: digestState.maxLength || null,
+        gcWindow: windowState.size,
+        gcStep: windowState.step
+      },
+      conventions: {
+        coordinates: "1-based inclusive, on the strand supplied",
+        orfStopCodon: "inside the nucleotide span, excluded from the amino acid length",
+        reverseStrand: "coding sequence is the reverse complement of the reported span",
+        gcDenominator: "unambiguous bases only",
+        proteinProperties: "defined side chains only; see counts.coverage"
+      },
+      provenance: {
+        input_labels: [state.name],
+        method: "in-browser computation; no data is transmitted",
+        dependencies: {
+          geneticCodeTables: "NCBI via Biopython 1.86",
+          residueMasses: "Biopython 1.86",
+          pKaSet: "Bjellqvist",
+          hydropathy: "Kyte & Doolittle 1982",
+          instability: "Guruprasad et al. 1990",
+          extinction: "Gill & von Hippel 1989"
+        }
+      },
+      counts: {
+        received: L.rawLength || null,
+        accepted: L.parsedLength || null,
+        excluded: (L.rawLength && L.parsedLength) ? L.rawLength - L.parsedLength : null,
+        coverage: L.coverage === undefined ? null : L.coverage
+      },
+      warnings: L.warnings || [],
+      errors: [],
+      summary: p ? {
+        proteinLength: p.length,
+        molecularWeightAverage: P.molecularWeight(p),
+        molecularWeightMonoisotopic: P.molecularWeightMono(p),
+        molecularFormula: f ? f.text : null,
+        isoelectricPoint: pi,
+        chargeAtPH7: P.chargeAtPH(p, 7),
+        extinctionReduced: ec ? ec.reduced : null,
+        extinctionCystines: ec ? ec.cystines : null,
+        instabilityIndex: P.instabilityIndex(p),
+        aliphaticIndex: P.aliphaticIndex(p),
+        gravy: P.gravy(p),
+        aromaticity: P.aromaticity(p),
+        helixFraction: ss ? ss.helix : null,
+        turnFraction: ss ? ss.turn : null,
+        sheetFraction: ss ? ss.sheet : null
+      } : {},
+      tables: {
+        orfs: (L.orfs || []).map(function (o) {
+          return { frame: o.frame, strand: o.strand, start: o.start, end: o.end,
+                   ntLength: o.ntLength, aaLength: o.aaLength, startCodon: o.startCodon,
+                   hasStop: o.hasStop, protein: o.protein };
+        }),
+        aminoAcidComposition: p ? P.composition(p).rows.map(function (r) {
+          return { residue: r.aa, name: r.name, count: r.count, percent: r.percent };
+        }) : [],
+        codonUsage: L.usage ? L.usage.rows.map(function (r) {
+          return { codon: r.codon, aminoAcid: r.aa, isStop: r.isStop, count: r.count,
+                   percent: r.percent, rscu: r.rscu };
+        }) : [],
+        peptides: d ? d.peptides.map(function (q) {
+          return { start: q.start, end: q.end, length: q.length, missedCleavages: q.missed,
+                   mass: q.mass, massType: d.monoisotopic ? "monoisotopic" : "average",
+                   isoelectricPoint: q.pi, sequence: q.sequence };
+        }) : [],
+        gcWindow: L.gcPoints || [],
+        hydropathyWindow: p ? P.hydropathyWindow(p).points : [],
+        chargeCurve: p ? P.chargeCurve(p, 0, 14, 0.2) : []
+      }
+    };
+  }
+
+  /* One CSV holding every table, each under its own header block. A single
+     file keeps the settings and the data together, which a reader needs to
+     interpret either. */
+  function buildCsv() {
+    var o = resultObject();
+    var rows = [["# seqbench", o.version, o.generated]];
+    rows.push(["# sequence", state.name]);
+    Object.keys(o.settings).forEach(function (k) { rows.push(["# setting", k, o.settings[k]]); });
+    Object.keys(o.conventions).forEach(function (k) { rows.push(["# convention", k, o.conventions[k]]); });
+    (o.warnings || []).forEach(function (w) { rows.push(["# warning", w]); });
+    rows.push([]);
+
+    function block(title, header, data) {
+      if (!data || !data.length) return;
+      rows.push(["## " + title]);
+      rows.push(header);
+      data.forEach(function (r) { rows.push(r); });
+      rows.push([]);
+    }
+    rows.push(["## summary"]);
+    rows.push(["property", "value"]);
+    Object.keys(o.summary).forEach(function (k) { rows.push([k, o.summary[k]]); });
+    rows.push([]);
+
+    block("open_reading_frames",
+      ["frame", "strand", "start", "end", "nt_length", "aa_length", "start_codon", "has_stop", "protein"],
+      o.tables.orfs.map(function (r) {
+        return [r.frame, r.strand, r.start, r.end, r.ntLength, r.aaLength, r.startCodon, r.hasStop, r.protein];
+      }));
+    block("amino_acid_composition", ["residue", "name", "count", "percent"],
+      o.tables.aminoAcidComposition.map(function (r) { return [r.residue, r.name, r.count, r.percent]; }));
+    block("codon_usage", ["codon", "amino_acid", "is_stop", "count", "percent", "rscu"],
+      o.tables.codonUsage.map(function (r) {
+        return [r.codon, r.aminoAcid, r.isStop, r.count, r.percent, r.rscu];
+      }));
+    block("peptides", ["start", "end", "length", "missed_cleavages", "mass_da", "mass_type", "pi", "sequence"],
+      o.tables.peptides.map(function (r) {
+        return [r.start, r.end, r.length, r.missedCleavages, r.mass, r.massType, r.isoelectricPoint, r.sequence];
+      }));
+    block("gc_window", ["position_bp", "gc_percent"],
+      (o.tables.gcWindow || []).map(function (r) { return [r.position, r.gc]; }));
+    block("hydropathy_window", ["position_aa", "kyte_doolittle"],
+      (o.tables.hydropathyWindow || []).map(function (r) { return [r.position, r.value]; }));
+    block("charge_curve", ["ph", "net_charge"],
+      (o.tables.chargeCurve || []).map(function (r) { return [r.pH, r.charge]; }));
+    return csvRows(rows);
+  }
+
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: (mime || "text/plain") + ";charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url; a.download = filename;
@@ -807,8 +1091,34 @@
       analyze();
     });
 
+    var mono = $("cdMono");
+    if (mono) mono.addEventListener("change", function () {
+      digestState.monoisotopic = mono.checked;
+      renderDigest(state.protein);
+    });
+    ["cdPepMin", "cdPepMax"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener("change", function () {
+        var v = Math.max(0, parseInt(el.value, 10) || 0);
+        el.value = v;
+        digestState[id === "cdPepMin" ? "minLength" : "maxLength"] = v;
+        renderDigest(state.protein);
+      });
+    });
+
     var product = $("cdProduct");
     if (product) product.addEventListener("change", analyze);
+
+    var csvBtn = $("cdDownloadCsv");
+    if (csvBtn) csvBtn.addEventListener("click", function () {
+      download(safeName(state.name) + "-seqbench.csv", buildCsv(), "text/csv");
+    });
+    var jsonBtn = $("cdDownloadJson");
+    if (jsonBtn) jsonBtn.addEventListener("click", function () {
+      download(safeName(state.name) + "-seqbench.json",
+        JSON.stringify(resultObject(), null, 2), "application/json");
+    });
 
     var rep = $("cdDownloadReport");
     if (rep) rep.addEventListener("click", function () {
@@ -836,6 +1146,15 @@
   $("cdExampleDna").addEventListener("click", function () {
     input.value = EXAMPLE_DNA; typeSel.value = "auto"; state.record = 0; analyze(); input.focus();
   });
+  var exRna = $("cdExampleRna");
+  if (exRna) exRna.addEventListener("click", function () {
+    input.value = EXAMPLE_RNA; typeSel.value = "auto"; state.record = 0; analyze(); input.focus();
+  });
+  var exMulti = $("cdExampleMulti");
+  if (exMulti) exMulti.addEventListener("click", function () {
+    input.value = EXAMPLE_MULTI; typeSel.value = "auto"; state.record = 0; analyze(); input.focus();
+  });
+
   $("cdExampleProtein").addEventListener("click", function () {
     input.value = EXAMPLE_PROTEIN; typeSel.value = "auto"; state.record = 0; analyze(); input.focus();
   });
@@ -846,6 +1165,17 @@
   });
   typeSel.addEventListener("change", function () { if (!results.hidden) analyze(); });
   input.addEventListener("input", function () { state.record = 0; });
+  ["cdWinSize", "cdWinStep"].forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener("change", function () {
+      var v = Math.max(0, parseInt(el.value, 10) || 0);
+      el.value = v;
+      windowState[id === "cdWinSize" ? "size" : "step"] = v;
+      if (!results.hidden) analyze();
+    });
+  });
+
   ["cdMinOrf", "cdCode", "cdOrfMode", "cdAltStarts"].forEach(function (id) {
     var el = $(id);
     if (el) el.addEventListener("change", function () { if (!results.hidden) analyze(); });
