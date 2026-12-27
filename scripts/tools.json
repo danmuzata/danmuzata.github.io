@@ -1,0 +1,56 @@
+{
+  "seqbench": {
+    "url": "https://danmuzata.github.io/tools/seqbench.html",
+    "file": "seqbench.html",
+    "name": "SeqBench",
+    "title": "SeqBench \u2014 DNA, RNA and protein sequence analysis | Danny Muzata",
+    "desc": "A free in-browser workbench for DNA, RNA and protein sequences, arranged along the central dogma. Base composition, GC content, melting temperature, reverse complement, transcription, six-frame translation, open reading frames, codon usage, molecular weight, theoretical pI, extinction coefficient, hydropathy, charge against pH and in-silico protease digest. Nothing is uploaded.",
+    "body": "body_seqbench.py",
+    "scripts": [
+      "nucleotide-analyzer.js",
+      "protein-analyzer.js",
+      "seqbench-ui.js"
+    ],
+    "features": [
+      "Base composition, GC content and skew",
+      "GC content along the sequence",
+      "Melting temperature estimate",
+      "Reverse complement",
+      "Transcription to mRNA",
+      "Six-frame translation and open reading frames",
+      "Codon usage with relative synonymous codon usage",
+      "Twenty NCBI genetic code tables",
+      "Protein molecular weight, average and monoisotopic",
+      "Theoretical isoelectric point and net charge against pH",
+      "Molar extinction coefficient at 280 nm",
+      "Instability index, aliphatic index, GRAVY and aromaticity",
+      "Kyte-Doolittle hydropathy plot",
+      "Amino acid composition by residue class",
+      "In-silico protease digest with peptide masses",
+      "CSV and JSON export with settings and provenance"
+    ]
+  },
+  "seqalign": {
+    "url": "https://danmuzata.github.io/tools/seqalign.html",
+    "file": "seqalign.html",
+    "name": "SeqAlign",
+    "title": "SeqAlign \u2014 pairwise sequence alignment | Danny Muzata",
+    "desc": "A free in-browser pairwise sequence aligner for DNA, RNA and protein. Needleman-Wunsch global and Smith-Waterman local alignment, percent identity with the denominator stated, per-sequence coverage, a residue-level coordinate map and a table of substitutions and indels against a declared reference. Nothing is uploaded.",
+    "body": "body_seqalign.py",
+    "scripts": [
+      "align-core.js",
+      "seqalign-ui.js"
+    ],
+    "features": [
+      "Needleman-Wunsch global alignment",
+      "Smith-Waterman local alignment",
+      "BLOSUM62, BLOSUM45, BLOSUM80 and PAM250 scoring",
+      "Adjustable match, mismatch and gap costs",
+      "Percent identity over columns and over aligned pairs",
+      "Per-sequence coverage",
+      "Residue-level coordinate map between the two sequences",
+      "Substitution and indel table against a declared reference",
+      "Aligned FASTA, TSV coordinate map and JSON export"
+    ]
+  }
+}

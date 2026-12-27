@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SeqAlign — pairwise sequence alignment | Danny Muzata</title>
+<meta name="description" content="A free in-browser pairwise sequence aligner for DNA, RNA and protein. Needleman-Wunsch global and Smith-Waterman local alignment, percent identity with the denominator stated, per-sequence coverage, a residue-level coordinate map and a table of substitutions and indels against a declared reference. Nothing is uploaded.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Danny Muzata">
+
+<link rel="canonical" href="https://danmuzata.github.io/tools/seqalign.html">
+<link rel="author" href="https://danmuzata.github.io/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="SeqAlign — pairwise sequence alignment | Danny Muzata">
+<meta property="og:description" content="A free in-browser pairwise sequence aligner for DNA, RNA and protein. Needleman-Wunsch global and Smith-Waterman local alignment, percent identity with the denominator stated, per-sequence coverage, a residue-level coordinate map and a table of substitutions and indels against a declared reference. Nothing is uploaded.">
+<meta property="og:url" content="https://danmuzata.github.io/tools/seqalign.html">
+<meta property="og:site_name" content="Danny Muzata">
+<meta property="og:image" content="https://danmuzata.github.io/assets/images/headshot-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SeqAlign — pairwise sequence alignment | Danny Muzata">
+<meta name="twitter:description" content="A free in-browser pairwise sequence aligner for DNA, RNA and protein. Needleman-Wunsch global and Smith-Waterman local alignment, percent identity with the denominator stated, per-sequence coverage, a residue-level coordinate map and a table of substitutions and indels against a declared reference. Nothing is uploaded.">
+<meta name="twitter:image" content="https://danmuzata.github.io/assets/images/headshot-share.jpg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://danmuzata.github.io/#person",
+      "name": CONF["name"],
+      "url": "https://danmuzata.github.io/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://danmuzata.github.io/tools/seqalign.html#app",
+      "name": "SeqBench",
+      "url": "https://danmuzata.github.io/tools/seqalign.html",
+      "applicationCategory": "Bioinformatics",
+      "operatingSystem": "Any browser",
+      "author": { "@id": "https://danmuzata.github.io/#person" },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": CONF["features"]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://danmuzata.github.io/tools/seqalign.html#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Danny Muzata", "item": "https://danmuzata.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Resources", "item": "https://danmuzata.github.io/resources.html" },
+        { "@type": "ListItem", "position": 3, "name": CONF["name"], "item": "https://danmuzata.github.io/tools/seqalign.html" }
+      ]
+    }
+  ]
+}
+</script>
+
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=eef2ccd3">
+</head>
+
+<body>
+
+<nav aria-label="Primary navigation">
+  <a href="../index.html#top" class="nav-brand" aria-label="Danny Muzata — home">
+    <img src="../assets/images/nav-logo.png" alt="Danny Muzata signature logo">
+  </a>
+
+  <div class="nav-links">
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#research-areas">Research</a>
+    <a href="../index.html#publications">Publications</a>
+    <a href="../index.html#research-groups">Groups</a>
+    <a href="../index.html#resume">Resume</a>
+    <a href="../resources.html">Resources</a>
+    <a href="../opportunities.html">Opportunities</a>
+    <a href="../index.html#contact">Contact</a>
+  </div>
+
+  <div class="nav-search">
+    <button id="searchToggle" type="button" aria-label="Search this site" title="Search">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="13.2" y1="13.2" x2="18" y2="18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <form id="searchForm" class="search-form" role="search" hidden>
+      <input id="searchInput" type="search" placeholder="Search this page&hellip;" aria-label="Search this page">
+      <div id="searchStatus" class="search-status" hidden></div>
+    </form>
+  </div>
+
+  <div class="nav-social" aria-label="Catch me on">
+    <a href="https://scholar.google.com/citations?user=PciYrvsAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Catch me on Google Scholar"><img src="../assets/images/google-scholar.png" alt=""></a>
+    <a href="https://www.linkedin.com/in/danny-muzata" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="Catch me on LinkedIn"><img src="../assets/images/IN.png" alt=""></a>
+    <a href="https://x.com/DMMuzata" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="Catch me on X"><img src="../assets/images/X.png" alt=""></a>
+    <a href="https://www.facebook.com/danny.muzata" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Catch me on Facebook"><img src="../assets/images/facebook.png" alt=""></a>
+    <a href="https://orcid.org/0000-0003-0023-9233" target="_blank" rel="noopener noreferrer" aria-label="ORCID" title="Catch me on ORCID"><img src="../assets/images/id-cropped.png" alt="" class="icon-orcid"></a>
+    <a href="https://github.com/danmuzata" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="Catch me on GitHub"><img src="../assets/images/github-icon.png" alt=""></a>
+  </div>
+
+  <button id="mobileMenuToggle" class="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<aside class="quotes-rail" aria-label="Quotes from scientists">
+  <div class="quotes-rail-track">
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/dobzhansky-sq.jpg" alt="Theodosius Dobzhansky" loading="lazy">
+        <blockquote>&ldquo;Nothing in biology makes sense except in the light of evolution.&rdquo;</blockquote>
+        <cite>Theodosius Dobzhansky &middot; Evolutionary Biologist, 1973</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/darwin-sq.jpg" alt="Charles Darwin" loading="lazy">
+        <blockquote>&ldquo;There is grandeur in this view of life&hellip; from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.&rdquo;</blockquote>
+        <cite>Charles Darwin &middot; On the Origin of Species, 1859</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/dawkins-sq.jpg" alt="Richard Dawkins" loading="lazy">
+        <blockquote>&ldquo;We are survival machines &mdash; robot vehicles blindly programmed to preserve the selfish molecules known as genes.&rdquo;</blockquote>
+        <cite>Richard Dawkins &middot; The Selfish Gene, 1976</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/mcclintock-sq.jpg" alt="Barbara McClintock" loading="lazy">
+        <blockquote>&ldquo;If you know you are on the right track, if you have this inner knowledge, then nobody can turn you off &mdash; no matter what they say.&rdquo;</blockquote>
+        <cite>Barbara McClintock &middot; Nobel Laureate, Physiology or Medicine 1983</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/baker-sq.jpg" alt="David Baker" loading="lazy">
+        <blockquote>&ldquo;The reality is that we can now design proteins on a computer.&rdquo;</blockquote>
+        <cite>David Baker &middot; Nobel Laureate in Chemistry, 2024</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/tyson-sq.jpg" alt="Neil deGrasse Tyson" loading="lazy">
+        <blockquote>&ldquo;The good thing about science is that it&rsquo;s true whether or not you believe in it.&rdquo;</blockquote>
+        <cite>Neil deGrasse Tyson &middot; Astrophysicist</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/sagan-sq.jpg" alt="Carl Sagan" loading="lazy">
+        <blockquote>&ldquo;We are made of star stuff.&rdquo;</blockquote>
+        <cite>Carl Sagan &middot; Cosmos, 1980</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/doudna-sq.jpg" alt="Jennifer Doudna" loading="lazy">
+        <blockquote>&ldquo;The power to control our species&rsquo; genetic future is awesome and terrifying.&rdquo;</blockquote>
+        <cite>Jennifer Doudna &middot; Nobel Laureate in Chemistry, 2020 (CRISPR-Cas9)</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/newton-sq.jpg" alt="Isaac Newton" loading="lazy">
+        <blockquote>&ldquo;If I have seen further, it is by standing on the shoulders of giants.&rdquo;</blockquote>
+        <cite>Isaac Newton &middot; Physicist &amp; Mathematician, Principia Mathematica 1687</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/einstein-sq.jpg" alt="Albert Einstein" loading="lazy">
+        <blockquote>&ldquo;Imagination is more important than knowledge.&rdquo;</blockquote>
+        <cite>Albert Einstein &middot; Nobel Laureate in Physics, 1921</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/hau-sq.jpg" alt="Lene Vestergaard Hau" loading="lazy">
+        <blockquote>&ldquo;Sitting there late at night in the lab, and knowing light is going at bicycle speed, and that nobody in the history of mankind has ever been here before &mdash; that is mind-boggling.&rdquo;</blockquote>
+        <cite>Lene Vestergaard Hau &middot; Physicist, Harvard University</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/hawking-sq.jpg" alt="Stephen Hawking" loading="lazy">
+        <blockquote>&ldquo;What is it that breathes fire into the equations and makes a universe for them to describe?&rdquo;</blockquote>
+        <cite>Stephen Hawking &middot; A Brief History of Time, 1988</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/baltimore-sq.jpg" alt="David Baltimore" loading="lazy">
+        <blockquote>&ldquo;A virologist is among the luckiest of biologists because he can see into his chosen pet down to the details of all of its molecules.&rdquo;</blockquote>
+        <cite>David Baltimore &middot; Nobel Laureate, Physiology or Medicine 1975</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/bard-sq.jpg" alt="Allen J. Bard" loading="lazy">
+        <blockquote>&ldquo;We each put in a little brick here and there&hellip; if everybody works hard at it, you build a big structure of science.&rdquo;</blockquote>
+        <cite>Allen J. Bard &middot; Father of Modern Electrochemistry</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/kao-sq.jpg" alt="Charles K. Kao" loading="lazy">
+        <blockquote>&ldquo;Search and search again as a way to discover new facts.&rdquo;</blockquote>
+        <cite>Charles K. Kao &middot; Nobel Laureate in Physics, 2009</cite>
+      </figure>
+
+      <figure class="quote-card">
+        <img class="quote-photo" src="../assets/images/scientists/brenner-sq.jpg" alt="Sydney Brenner" loading="lazy">
+        <blockquote>&ldquo;Mathematics is the art of the perfect. Physics is the art of the optimal. Biology is the art of the satisfactory.&rdquo;</blockquote>
+        <cite>Sydney Brenner &middot; Nobel Laureate, Physiology or Medicine 2002</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/dobzhansky-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;Nothing in biology makes sense except in the light of evolution.&rdquo;</blockquote>
+        <cite>Theodosius Dobzhansky &middot; Evolutionary Biologist, 1973</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/darwin-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;There is grandeur in this view of life&hellip; from so simple a beginning endless forms most beautiful and most wonderful have been, and are being, evolved.&rdquo;</blockquote>
+        <cite>Charles Darwin &middot; On the Origin of Species, 1859</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/dawkins-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;We are survival machines &mdash; robot vehicles blindly programmed to preserve the selfish molecules known as genes.&rdquo;</blockquote>
+        <cite>Richard Dawkins &middot; The Selfish Gene, 1976</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/mcclintock-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;If you know you are on the right track, if you have this inner knowledge, then nobody can turn you off &mdash; no matter what they say.&rdquo;</blockquote>
+        <cite>Barbara McClintock &middot; Nobel Laureate, Physiology or Medicine 1983</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/baker-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;The reality is that we can now design proteins on a computer.&rdquo;</blockquote>
+        <cite>David Baker &middot; Nobel Laureate in Chemistry, 2024</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/tyson-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;The good thing about science is that it&rsquo;s true whether or not you believe in it.&rdquo;</blockquote>
+        <cite>Neil deGrasse Tyson &middot; Astrophysicist</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/sagan-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;We are made of star stuff.&rdquo;</blockquote>
+        <cite>Carl Sagan &middot; Cosmos, 1980</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/doudna-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;The power to control our species&rsquo; genetic future is awesome and terrifying.&rdquo;</blockquote>
+        <cite>Jennifer Doudna &middot; Nobel Laureate in Chemistry, 2020 (CRISPR-Cas9)</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/newton-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;If I have seen further, it is by standing on the shoulders of giants.&rdquo;</blockquote>
+        <cite>Isaac Newton &middot; Physicist &amp; Mathematician, Principia Mathematica 1687</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/einstein-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;Imagination is more important than knowledge.&rdquo;</blockquote>
+        <cite>Albert Einstein &middot; Nobel Laureate in Physics, 1921</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/hau-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;Sitting there late at night in the lab, and knowing light is going at bicycle speed, and that nobody in the history of mankind has ever been here before &mdash; that is mind-boggling.&rdquo;</blockquote>
+        <cite>Lene Vestergaard Hau &middot; Physicist, Harvard University</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/hawking-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;What is it that breathes fire into the equations and makes a universe for them to describe?&rdquo;</blockquote>
+        <cite>Stephen Hawking &middot; A Brief History of Time, 1988</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/baltimore-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;A virologist is among the luckiest of biologists because he can see into his chosen pet down to the details of all of its molecules.&rdquo;</blockquote>
+        <cite>David Baltimore &middot; Nobel Laureate, Physiology or Medicine 1975</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/bard-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;We each put in a little brick here and there&hellip; if everybody works hard at it, you build a big structure of science.&rdquo;</blockquote>
+        <cite>Allen J. Bard &middot; Father of Modern Electrochemistry</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/kao-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;Search and search again as a way to discover new facts.&rdquo;</blockquote>
+        <cite>Charles K. Kao &middot; Nobel Laureate in Physics, 2009</cite>
+      </figure>
+
+      <figure class="quote-card" aria-hidden="true">
+        <img class="quote-photo" src="../assets/images/scientists/brenner-sq.jpg" alt="" loading="lazy">
+        <blockquote>&ldquo;Mathematics is the art of the perfect. Physics is the art of the optimal. Biology is the art of the satisfactory.&rdquo;</blockquote>
+        <cite>Sydney Brenner &middot; Nobel Laureate, Physiology or Medicine 2002</cite>
+      </figure>
+
+  
+
+    
+
+  </div>
+</aside>
+
+
+<main>
+<div class="project-hero">
+
+  <p class="project-subtitle">Free tools &middot; runs entirely in your browser</p>
+
+  <h1>SeqAlign</h1>
+
+  <p class="project-authors prose">
+    Pairwise alignment of two DNA, RNA or protein sequences. It answers one question
+    carefully: how do these two differ, and which residue corresponds to which? You get the
+    alignment itself, the score, percent identity with its denominator named, coverage of each
+    input, a residue-level coordinate map between the two, and a table of substitutions and
+    indels relative to whichever sequence you declare the reference. Nothing is uploaded: the
+    alignment runs in the page, so unpublished sequences stay on your own machine.
+  </p>
+
+  <div class="project-tags">
+    <span>Needleman&ndash;Wunsch</span>
+    <span>Smith&ndash;Waterman</span>
+    <span>No install</span>
+    <span>No upload</span>
+    <span>Checked against Biopython</span>
+  </div>
+
+</div>
+
+
+<section class="dna-tool">
+
+  <div class="card">
+    <span class="work-status">Live &middot; Free to use</span>
+
+    <div class="aln-inputs">
+      <div class="dna-field">
+        <label for="alA">Sequence A &mdash; raw or FASTA</label>
+        <textarea id="alA" class="dna-input dna-input--short" spellcheck="false"
+                  autocapitalize="off" autocomplete="off" autocorrect="off"
+                  placeholder="ATGAAACCCGGG…"></textarea>
+      </div>
+      <div class="dna-field">
+        <label for="alB">Sequence B &mdash; raw or FASTA</label>
+        <textarea id="alB" class="dna-input dna-input--short" spellcheck="false"
+                  autocapitalize="off" autocomplete="off" autocorrect="off"
+                  placeholder="ATGAAACCTGGG…"></textarea>
+      </div>
+    </div>
+
+    <p class="dna-hint">
+      You can also paste <b>both</b> records into the first box as a two-record FASTA and leave
+      the second empty. Line numbers, spaces and line breaks are stripped.
+    </p>
+
+    <div class="dna-controls">
+      <button type="button" class="dna-btn" id="alRun">Align</button>
+      <button type="button" class="dna-btn dna-btn--ghost" id="alExampleDna">Example DNA</button>
+      <button type="button" class="dna-btn dna-btn--ghost" id="alExampleProtein">Example protein</button>
+      <button type="button" class="dna-btn dna-btn--ghost" id="alSwap">Swap A and B</button>
+      <button type="button" class="dna-btn dna-btn--ghost" id="alClear">Clear</button>
+    </div>
+
+    <div class="dna-controls">
+      <label class="dna-opt" for="alType" style="margin-left:0">
+        Sequence type
+        <select id="alType" class="dna-select">
+          <option value="auto" selected>Auto-detect</option>
+          <option value="nucleotide">DNA / RNA</option>
+          <option value="protein">Protein</option>
+        </select>
+      </label>
+      <label class="dna-opt" for="alMode">
+        Alignment
+        <select id="alMode" class="dna-select">
+          <option value="global" selected>Global (Needleman&ndash;Wunsch)</option>
+          <option value="local">Local (Smith&ndash;Waterman)</option>
+        </select>
+      </label>
+      <label class="dna-opt" for="alMatrix">
+        Protein scoring
+        <select id="alMatrix" class="dna-select"></select>
+      </label>
+      <label class="dna-opt" for="alReference">
+        Reference
+        <select id="alReference" class="dna-select">
+          <option value="a" selected>Sequence A</option>
+          <option value="b">Sequence B</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dna-controls">
+      <label class="dna-opt" for="alMatch" style="margin-left:0">
+        Match
+        <input type="number" id="alMatch" step="1" value="2">
+      </label>
+      <label class="dna-opt" for="alMismatch">
+        Mismatch
+        <input type="number" id="alMismatch" step="1" value="-3">
+      </label>
+      <label class="dna-opt" for="alGap">
+        Gap (linear)
+        <input type="number" id="alGap" step="1" value="-5">
+      </label>
+      <span class="dna-hint" id="alScoringNote"></span>
+    </div>
+
+    <div id="alMessages" aria-live="polite"></div>
+  </div>
+
+  <div id="alResults" hidden></div>
+
+  <div class="card">
+    <h2>What is being computed</h2>
+    <p class="section-subtitle">Two classical algorithms, stated exactly, with the conventions that make their output comparable to anything else you run.</p>
+
+    <div class="dna-methods">
+      <p class="dna-method">
+        <b>Global alignment.</b> Needleman&ndash;Wunsch. Every residue of both sequences appears
+        in the result, with gaps inserted as needed, and end gaps are charged at the same rate as
+        internal ones. Use it when the two sequences are expected to correspond along their whole
+        length &mdash; two alleles of one gene, a protein and its point mutant.
+      </p>
+      <p class="dna-method">
+        <b>Local alignment.</b> Smith&ndash;Waterman. The score is floored at zero, so the result
+        is the single best-scoring segment pair and the flanks are simply not reported. Use it
+        when you expect a shared region inside otherwise unrelated sequence &mdash; a domain, a
+        motif, a primer against a template. If no segment scores above zero, nothing is reported,
+        and that is an answer rather than a failure.
+      </p>
+      <p class="dna-method">
+        <b>Gap cost.</b> Linear: every gap position costs the same, so a gap of five costs five
+        times a gap of one. Real insertions and deletions tend to happen in one event, which an
+        affine cost models better by charging more to open a gap than to extend it. Affine gaps
+        are deliberately <b>not</b> in this release: a linear cost that is labelled honestly is
+        worth more than an affine one that has not been checked against a reference.
+      </p>
+      <p class="dna-method">
+        <b>Scoring.</b> Nucleotides use plain match and mismatch scores, which you set. Proteins
+        can use the same, or a substitution matrix &mdash; BLOSUM62, BLOSUM45, BLOSUM80 or
+        PAM250 &mdash; which scores each pair by how often that substitution is observed between
+        related proteins, so a conservative change costs less than a radical one. The matrices
+        are generated from Biopython rather than typed in.
+      </p>
+      <p class="dna-method">
+        <b>Tie-breaking.</b> Several different alignments often share the same optimal score. The
+        traceback here prefers a diagonal step, then a gap in sequence B, then a gap in sequence
+        A, which makes the output deterministic: the same input always gives the same alignment.
+        It also means the one shown is <b>one</b> optimal alignment, not the only one, and a
+        different tool with different tie-breaking may show another that scores identically.
+      </p>
+      <p class="dna-method">
+        <b>Percent identity.</b> There is no single definition, so both are given and each is
+        labelled where it appears. <i>Over columns</i> divides identical positions by the full
+        alignment length, counting gap columns against you. <i>Over aligned pairs</i> divides by
+        the positions where both sequences have a residue, ignoring gaps entirely. The second is
+        always the higher number. Quoting one without saying which is how two papers end up
+        disagreeing about the same pair of sequences.
+      </p>
+      <p class="dna-method">
+        <b>Coverage.</b> For each sequence, the share of its residues that appear in the
+        alignment. In global mode this is 100% by construction; in local mode it tells you how
+        much of each sequence the reported segment actually spans, which is usually the more
+        interesting number.
+      </p>
+      <p class="dna-method">
+        <b>Ambiguity.</b> A column where an ambiguity code could stand for the other residue
+        &mdash; <code>N</code> against <code>A</code>, <code>B</code> against <code>D</code>
+        &mdash; is labelled ambiguous rather than counted as either a match or a mismatch. It
+        never changes the score: a scoring scheme that rewarded ambiguity would reward
+        uninformative sequence.
+      </p>
+      <p class="dna-method">
+        <b>Insertion or deletion?</b> A gap is only an insertion or a deletion once you say which
+        sequence is the reference. Nothing here assumes a direction: you declare the reference,
+        and the event table is written relative to it. Swap the reference and every insertion
+        becomes a deletion, which is the honest description of what an alignment alone can tell
+        you.
+      </p>
+      <p class="dna-method">
+        <b>Coordinates.</b> The coordinate map is 1-based with one row per residue of the
+        reference. A reference residue with no partner is reported with a null query position
+        rather than omitted, so the map never silently renumbers anything.
+      </p>
+      <p class="dna-method">
+        <b>Size limit.</b> Both algorithms fill a table of one cell per pair of positions, so
+        cost grows with the product of the two lengths. The limit here is two million cells,
+        about 1,400 against 1,400. Past that the alignment is refused with the number it would
+        have needed, rather than freezing the tab. For sequences larger than that, use a
+        command-line aligner.
+      </p>
+      <p class="dna-method">
+        <b>What this is not.</b> There is no database search, no multiple sequence alignment and
+        no homology inference. Two sequences aligning well is not evidence that they are related:
+        any two sequences align, and a local alignment of random sequence will still return its
+        best-scoring segment. Judging significance needs a model of what chance looks like, which
+        this page does not attempt.
+      </p>
+      <p class="dna-method">
+        <b>How this was checked.</b> Optimal scores are compared against
+        <a href="https://biopython.org/" target="_blank" rel="noopener noreferrer">Biopython</a>&rsquo;s
+        <code>PairwiseAligner</code> across both modes, three gap costs and eighty-three sequence
+        pairs including protein matrices: 996 comparisons, all agreeing. Only the score is
+        compared, never the particular alignment, because tied alignments are equally correct and
+        each implementation breaks ties its own way. The suite also requires that removing the
+        gaps from each aligned sequence returns exactly the residues that went in.
+      </p>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer>
+  © 2026 <a href="../index.html" rel="author">Danny Muzata</a>
+</footer>
+
+
+<script src="../assets/js/align-core.js?v=e1e6e2e7"></script>
+<script src="../assets/js/seqalign-ui.js?v=a2cb7ae8"></script>
+
+<script>
+(function () {
+  var LOCAL_SELECTOR = "main h1, main h2, main h3, main p, main li";
+  var INDEX_PATH = "../data/search-index.json";
+
+  function normalize(s) {
+    return (s || "")
+      .toLowerCase()
+      .replace(/ph\.?\s*d\.?/g, "phd")
+      .replace(/post[\s-]?doc(toral)?/g, "postdoc")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function queryTerms(rawQuery) {
+    return normalize(rawQuery).split(" ").filter(Boolean).map(function (w) {
+      return (w.length > 4 && w.charAt(w.length - 1) === "s") ? w.slice(0, -1) : w;
+    });
+  }
+
+  function textHasAllTerms(text, terms) {
+    if (!terms.length) return false;
+    var normalized = normalize(text);
+    return terms.every(function (t) { return normalized.indexOf(t) !== -1; });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll(".search-hit").forEach(function (el) { el.classList.remove("search-hit"); });
+  }
+
+  function tryLocalHighlight(terms) {
+    var candidates = document.querySelectorAll(LOCAL_SELECTOR);
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (textHasAllTerms(el.textContent, terms)) {
+        el.classList.add("search-hit");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function onLoadQuery() {
+    var params = new URLSearchParams(window.location.search);
+    var q = params.get("q");
+    if (!q) return;
+    setTimeout(function () {
+      tryLocalHighlight(queryTerms(q));
+      history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }, 60);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onLoadQuery);
+  } else {
+    onLoadQuery();
+  }
+
+  window.__runSiteSearch = function (rawQuery, opts) {
+    var terms = queryTerms(rawQuery);
+    clearHighlights();
+    var statusEl = opts && opts.statusEl;
+    if (statusEl) statusEl.hidden = true;
+    if (!terms.length) return;
+
+    if (tryLocalHighlight(terms)) {
+      if (opts && opts.onFound) opts.onFound();
+      return;
+    }
+
+    fetch(INDEX_PATH)
+      .then(function (r) { return r.json(); })
+      .then(function (pages) {
+        var here = window.location.pathname;
+        var match = pages.find(function (p) {
+          if (!p.text || !textHasAllTerms(p.text, terms)) return false;
+          try { return new URL(p.url).pathname !== here; } catch (e) { return true; }
+        });
+        if (match) {
+          var dest = new URL(match.url).pathname;
+          window.location.href = dest + "?q=" + encodeURIComponent(rawQuery.trim());
+          return;
+        }
+        if (statusEl) {
+          statusEl.textContent = "No results found anywhere on the site.";
+          statusEl.hidden = false;
+        }
+        if (opts && opts.onNotFound) opts.onNotFound();
+      })
+      .catch(function () {
+        if (statusEl) {
+          statusEl.textContent = "Search index unavailable right now.";
+          statusEl.hidden = false;
+        }
+      });
+  };
+})();
+</script>
+
+<script>
+const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+const primaryNav = document.querySelector("nav[aria-label=\"Primary navigation\"]");
+
+if (mobileMenuToggle && primaryNav) {
+  mobileMenuToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !primaryNav.classList.contains("nav-open");
+    primaryNav.classList.toggle("nav-open", open);
+    mobileMenuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  primaryNav.querySelectorAll(".nav-links a").forEach((link) => {
+    link.addEventListener("click", () => {
+      primaryNav.classList.remove("nav-open");
+      mobileMenuToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (primaryNav.classList.contains("nav-open") && !primaryNav.contains(e.target)) {
+      primaryNav.classList.remove("nav-open");
+      mobileMenuToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+const searchToggle = document.getElementById("searchToggle");
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const searchStatus = document.getElementById("searchStatus");
+
+searchToggle.addEventListener("click", (e) => {
+  e.stopPropagation();
+  searchForm.hidden = !searchForm.hidden;
+  if (!searchForm.hidden) searchInput.focus();
+});
+
+document.addEventListener("click", (e) => {
+  if (!searchForm.hidden && !searchForm.contains(e.target)) {
+    searchForm.hidden = true;
+  }
+});
+
+searchForm.addEventListener("click", (e) => e.stopPropagation());
+
+searchForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  window.__runSiteSearch(searchInput.value, {
+    statusEl: searchStatus,
+    onFound: () => {
+      searchInput.blur();
+      setTimeout(() => { searchForm.hidden = true; }, 200);
+    }
+  });
+});
+</script>
+
+</body>
+</html>

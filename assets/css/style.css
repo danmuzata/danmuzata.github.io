@@ -2419,3 +2419,88 @@ body.dark .dna-seq mark .orf-stop { color: #ff9b9b; }
 .dna-details > summary:hover { color: var(--azure); }
 .dna-details[open] > summary { margin-bottom: 8px; }
 .dna-details .dna-table-wrap { max-height: 320px; overflow-y: auto; }
+
+/* ==========================================================================
+   SeqAlign (tools/seqalign.html)
+   The tool shares SeqBench's input, stat, panel and table styles above; only
+   the alignment view itself and the status colours are new.
+   ========================================================================== */
+
+.aln-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-bottom: 4px;
+}
+.dna-input--short { min-height: 112px; }
+
+/* The alignment is read column by column, so the two sequence rows and the
+   match row must share one grid and one character width. */
+.aln-view {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.aln-block { margin-bottom: 14px; }
+.aln-block:last-child { margin-bottom: 0; }
+.aln-row {
+  display: grid;
+  grid-template-columns: 18px 56px max-content 56px;
+  gap: 8px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.aln-row--mid { line-height: 1.1; }
+.aln-label {
+  color: var(--ink-faint);
+  font-weight: 600;
+  font-size: 0.74rem;
+}
+.aln-pos {
+  color: var(--ink-faint);
+  font-size: 0.72rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.aln-pos--end { text-align: left; }
+/* pre, not nowrap: nowrap still collapses whitespace, and the match row
+   depends on every column occupying exactly one character cell. */
+.aln-seq { letter-spacing: 0.04em; white-space: pre; }
+
+/* Colour carries the column type, but so does the symbol in the middle row
+   (| . ? blank), so the alignment is still readable without colour. */
+.aln-match { color: var(--ink); }
+.aln-mismatch {
+  color: #b3261e;
+  background: rgba(179, 38, 30, 0.1);
+  font-weight: 600;
+}
+.aln-ambiguous {
+  color: #8a6d00;
+  background: rgba(138, 109, 0, 0.12);
+}
+.aln-gapA, .aln-gapB {
+  color: var(--ink-faint);
+  background: var(--paper-sunken);
+}
+body.dark .aln-mismatch { color: #ff8a80; background: rgba(255, 138, 128, 0.14); }
+body.dark .aln-ambiguous { color: #ffd54f; background: rgba(255, 213, 79, 0.14); }
+
+.aln-st-substituted td:nth-child(5) { color: #b3261e; font-weight: 600; }
+.aln-st-deleted td:nth-child(5) { color: var(--ink-faint); }
+.aln-st-ambiguous td:nth-child(5) { color: #8a6d00; }
+.aln-ev-substitution td:first-child { color: #b3261e; }
+.aln-ev-deletion td:first-child,
+.aln-ev-insertion td:first-child { color: var(--azure); }
+body.dark .aln-st-substituted td:nth-child(5),
+body.dark .aln-ev-substitution td:first-child { color: #ff8a80; }
+body.dark .aln-st-ambiguous td:nth-child(5) { color: #ffd54f; }
+
+@media (max-width: 680px) {
+  .aln-inputs { grid-template-columns: 1fr; gap: 14px; }
+  .aln-view { font-size: 0.74rem; }
+  .aln-row { grid-template-columns: 14px 44px max-content 44px; gap: 6px; }
+  .aln-pos { font-size: 0.66rem; }
+}
