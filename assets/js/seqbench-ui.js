@@ -188,7 +188,7 @@
 
   /* ----------------------------------------------------------- stage: RNA */
 
-  function rnaStage(dna, orf) {
+  function rnaStage(dna, orf, cfg) {
     var rna = N.transcribe(dna);
     var body = "";
     body += '<div class="dna-stats">' +
@@ -200,14 +200,39 @@
       '<pre class="dna-seq" id="cdSeqMrna">' + esc(rna) + "</pre>", "cdSeqMrna");
 
     if (orf) {
-      var usage = N.codonUsage(orf.nt);
-      var cells = usage.rows.map(function (r) {
-        return '<div class="dna-codon"><b>' + esc(r.codon.replace(/T/g, "U")) + " " + esc(r.aa) +
-          "</b><span>" + r.count + " \u00b7 " + num(r.percent, 1) + "%</span></div>";
+      var usage = N.codonUsage(orf.nt, { code: cfg ? cfg.code : undefined });
+      var coding = usage.rows.filter(function (r) { return !r.isStop; });
+      var stops = usage.rows.filter(function (r) { return r.isStop; });
+
+      var cells = coding.map(function (r) {
+        var hot = r.rscu !== null && r.rscu > 1 ? " dna-codon--preferred" : "";
+        return '<div class="dna-codon' + hot + '" title="' + esc(
+            r.codon + " = " + r.aa + "; " + r.count + " of " + r.familyTotal +
+            " in a family of " + r.familySize + "; RSCU " + (r.rscu === null ? "n/a" : r.rscu.toFixed(2))
+          ) + '"><b>' + esc(r.codon.replace(/T/g, "U")) + " " + esc(r.aa) +
+          "</b><span>" + r.count + " \u00b7 " + num(r.percent, 1) + "%</span>" +
+          '<span class="dna-codon-rscu">RSCU ' + (r.rscu === null ? "\u2014" : num(r.rscu, 2)) + "</span></div>";
       }).join("");
-      body += panel("Codon usage of the selected ORF",
-        usage.total + " codons, " + orf.frame + " " + int(orf.start) + "\u2013" + int(orf.end),
-        '<div class="dna-codon-grid">' + cells + "</div>");
+
+      var note = usage.total + " codons, " + orf.frame + " " + int(orf.start) + "\u2013" + int(orf.end);
+      body += panel("Codon usage of the selected ORF", note,
+        '<p class="dna-hint">RSCU is the observed count divided by what equal use of that amino ' +
+        "acid's synonymous codons would give, so 1 means no preference and above 1 means " +
+        "preferred. It is a within-family measure and needs no reference organism. This is " +
+        "<b>not</b> a codon adaptation index, which would require a reference usage table." +
+        (stops.length ? " Stop codons are listed separately below." : "") +
+        (usage.incompleteBases ? " The last " + usage.incompleteBases +
+          " base(s) do not complete a codon and were not counted." : "") +
+        (usage.unresolvedCodons ? " " + usage.unresolvedCodons +
+          " codon(s) contain ambiguity that no single residue resolves." : "") +
+        "</p>" +
+        '<div class="dna-codon-grid">' + cells + "</div>" +
+        (stops.length
+          ? '<p class="dna-hint" style="margin-top:12px">Stop codons: ' +
+            stops.map(function (r) {
+              return "<b>" + esc(r.codon.replace(/T/g, "U")) + "</b> \u00d7" + r.count;
+            }).join(", ") + "</p>"
+          : ""));
     }
     return body;
   }
@@ -355,6 +380,17 @@
   }
 
   var digestState = { enzyme: "trypsin", missed: 0 };
+
+  /* Every analysis setting in one place, so the report and the exports can
+     state exactly what produced the numbers. */
+  function settings() {
+    return {
+      code: parseInt(($("cdCode") || {}).value, 10) || N.DEFAULT_CODE,
+      mode: ($("cdOrfMode") || {}).value === "stop-stop" ? "stop-stop" : "start-stop",
+      altStarts: !!(($("cdAltStarts") || {}).checked),
+      minAa: Math.max(1, parseInt($("cdMinOrf").value, 10) || 30)
+    };
+  }
 
   function renderDigest(protein) {
     var out = $("cdDigestOut");
@@ -518,9 +554,9 @@
           " unambiguous bases, and molecular weight is not reported.");
       }
 
-      var minAa = Math.max(1, parseInt($("cdMinOrf").value, 10) || 30);
-      var orfs = N.findORFs(dna, minAa);
-      var chosen = pickProduct(orfs, dna);
+      var cfg = settings();
+      var orfs = N.findORFs(dna, cfg);
+      var chosen = pickProduct(orfs, dna, cfg);
 
       state.protein = chosen.protein;
       state.name = np.header || "sequence";
@@ -529,8 +565,8 @@
 
       html += stageBlock("cdStageDna", "I", np.isRNA ? "RNA, as given" : "DNA",
         np.isRNA ? "the template you pasted" : "the template",
-        nucleotideStage(dna, np, np.isRNA) + orfPanel(orfs, minAa));
-      html += stageBlock("cdStageRna", "II", "RNA", "transcription", rnaStage(dna, chosen.orf));
+        nucleotideStage(dna, np, np.isRNA) + orfPanel(orfs, cfg, dna, chosen.orf));
+      html += stageBlock("cdStageRna", "II", "RNA", "transcription", rnaStage(dna, chosen.orf, cfg));
       html += stageBlock("cdStageProtein", "III", "Protein", "translation",
         proteinStage(chosen.protein, chosen.note, P.parseProtein(chosen.protein)));
     }
@@ -550,7 +586,7 @@
 
   /* Which protein the third stage analyses: the longest ORF when there is
      one, otherwise the longest frame, said plainly so the reader knows. */
-  function pickProduct(orfs, dna) {
+  function pickProduct(orfs, dna, cfg) {
     var sel = $("cdProduct");
     var wanted = sel ? sel.value : "";
     var orf = null;
@@ -564,11 +600,13 @@
       return {
         orf: orf, protein: orf.protein,
         note: "Analysing the " + (orf === orfs[0] ? "longest " : "") + "open reading frame: frame " +
-          orf.frame + ", positions " + int(orf.start) + "\u2013" + int(orf.end) + " on the strand you pasted, " +
-          orf.aaLength + " residues."
+          orf.frame + ", positions " + int(orf.start) + "\u2013" + int(orf.end) +
+          " on the strand you pasted, " + orf.aaLength + " residues, start codon " +
+          orf.startCodon + (orf.hasStop ? "" : ", running off the end without a stop") +
+          ". An ORF is a candidate, not an annotated coding sequence."
       };
     }
-    var frames = N.sixFrames(dna);
+    var frames = N.sixFrames(dna, cfg ? cfg.code : undefined);
     var best = frames[0];
     frames.forEach(function (f) { if (f.protein.length > best.protein.length) best = f; });
     var clean = best.protein.replace(/\*/g, "");
@@ -579,31 +617,93 @@
     };
   }
 
-  function orfPanel(orfs, minAa) {
+  /* The sequence with the selected ORF marked in place. Built by slicing
+     rather than by regex: an ORF can appear more than once as a string, and
+     only the span at these coordinates is the one being analysed. */
+  function highlightOrf(dna, orf) {
+    if (!orf) return esc(dna);
+    var a = orf.start - 1, b = orf.end;
+    var inner = dna.slice(a, b);
+
+    /* On the forward strand the ORF reads left to right, so the start codon
+       is the first three bases and the stop the last three. On the reverse
+       strand it reads right to left along this display, so the two swap
+       ends: the start codon sits at the right of the marked span. */
+    var fwd = orf.strand === "+";
+    var leftLen = fwd ? 3 : (orf.hasStop ? 3 : 0);
+    var rightLen = fwd ? (orf.hasStop ? 3 : 0) : 3;
+    var leftCls = fwd ? "orf-start" : "orf-stop";
+    var rightCls = fwd ? "orf-stop" : "orf-start";
+
+    var left = inner.slice(0, leftLen);
+    var right = rightLen ? inner.slice(inner.length - rightLen) : "";
+    var mid = inner.slice(leftLen, inner.length - rightLen);
+
+    return esc(dna.slice(0, a)) +
+      "<mark>" +
+      (left ? '<span class="' + leftCls + '">' + esc(left) + "</span>" : "") +
+      esc(mid) +
+      (right ? '<span class="' + rightCls + '">' + esc(right) + "</span>" : "") +
+      "</mark>" +
+      esc(dna.slice(b));
+  }
+
+  function orfPanel(orfs, cfg, dna, chosenOrf) {
+    var codeName = N.codeTable(cfg.code).name;
+    var modeLabel = cfg.mode === "stop-stop" ? "stop to stop" : "start to stop";
+    var starts = cfg.altStarts
+      ? N.codeTable(cfg.code).starts.join(", ")
+      : "ATG only";
+    var conventions =
+      '<p class="dna-hint">Code: <b>' + esc(codeName) + "</b> (NCBI table " + cfg.code +
+      "). Mode: <b>" + modeLabel + "</b>. Start codons accepted: <b>" + esc(starts) +
+      "</b>. Coordinates are 1-based and inclusive on the strand you pasted; the stop codon " +
+      "is inside the nucleotide span and excluded from the amino acid length. An ORF here is " +
+      "a <b>candidate</b>, not an annotated coding sequence.</p>";
+
     if (!orfs.length) {
       return panel("Open reading frames", "",
-        '<p class="dna-empty">No ORF of at least ' + minAa +
-        " amino acids in any of the six frames. Lower the threshold to see shorter ones.</p>");
+        conventions +
+        '<p class="dna-empty">No ORF of at least ' + cfg.minAa +
+        " amino acids in any of the six frames under these settings. Lower the threshold, " +
+        "allow alternative starts, or switch to stop-to-stop to see more.</p>");
     }
+
     var options = orfs.slice(0, 50).map(function (o) {
-      return '<option value="' + esc(o.frame + ":" + o.start) + '">' + esc(o.frame) + "  " +
-        int(o.start) + "\u2013" + int(o.end) + "  " + o.aaLength + " aa</option>";
+      return '<option value="' + esc(o.frame + ":" + o.start) + '"' +
+        (chosenOrf && o.frame === chosenOrf.frame && o.start === chosenOrf.start ? " selected" : "") +
+        ">" + esc(o.frame) + "  " + int(o.start) + "\u2013" + int(o.end) + "  " + o.aaLength + " aa</option>";
     }).join("");
+
     var rows = orfs.slice(0, 50).map(function (o) {
-      return "<tr><td>" + esc(o.frame) + "</td><td>" + int(o.start) + "\u2013" + int(o.end) +
-        "</td><td>" + int(o.ntLength) + "</td><td>" + int(o.aaLength) + "</td><td>" +
-        (o.hasStop ? "yes" : "runs to end") + '</td><td class="dna-td-seq">' +
-        markProtein(o.protein) + "</td></tr>";
+      return "<tr><td>" + esc(o.frame) + "</td><td>" + (o.strand === "+" ? "forward" : "reverse") +
+        "</td><td>" + int(o.start) + "\u2013" + int(o.end) +
+        "</td><td>" + int(o.ntLength) + "</td><td>" + int(o.aaLength) +
+        "</td><td>" + esc(o.startCodon || "\u2014") +
+        (o.startCodon && !o.canonicalStart ? ' <span class="dna-partial">alt</span>' : "") +
+        "</td><td>" + (o.hasStop ? "yes" : '<span class="dna-partial">runs to end</span>') +
+        '</td><td class="dna-td-seq">' + markProtein(o.protein) + "</td></tr>";
     }).join("");
+
+    var marked = chosenOrf
+      ? panel("Selected ORF in the sequence",
+          chosenOrf.frame + " " + int(chosenOrf.start) + "\u2013" + int(chosenOrf.end) +
+            (chosenOrf.strand === "-" ? " (reverse strand: the mark shows the span, the coding sequence is its reverse complement)" : ""),
+          '<pre class="dna-seq" id="cdSeqOrf">' + highlightOrf(dna, chosenOrf) + "</pre>")
+      : "";
+
     return panel("Open reading frames",
-      orfs.length + " found at \u2265 " + minAa + " aa; coordinates on the strand you pasted",
+      orfs.length + " found at \u2265 " + cfg.minAa + " aa",
+      conventions +
       '<div class="dna-controls"><label class="dna-opt" for="cdProduct" style="margin-left:0">' +
       'Carry forward to the protein stage <select id="cdProduct" class="dna-select">' + options +
       "</select></label></div>" +
       '<div class="dna-table-wrap"><table class="dna-table"><thead><tr>' +
-      "<th>Frame</th><th>Position</th><th>nt</th><th>aa</th><th>Stop</th><th>Protein</th>" +
-      "</tr></thead><tbody>" + rows + "</tbody></table></div>");
+      "<th>Frame</th><th>Strand</th><th>Position</th><th>nt</th><th>aa</th>" +
+      "<th>Start</th><th>Stop</th><th>Protein</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table></div>") + marked;
   }
+
 
   /* ---------------------------------------------------------------- export */
 
@@ -722,6 +822,16 @@
 
   /* ---------------------------------------------------------------- setup */
 
+  // fill the genetic-code selector from the pinned tables
+  (function () {
+    var sel = $("cdCode");
+    if (!sel) return;
+    sel.innerHTML = N.codeList().map(function (c) {
+      return '<option value="' + c.id + '"' + (c.id === N.DEFAULT_CODE ? " selected" : "") +
+        ">" + esc(c.id + ". " + c.name) + "</option>";
+    }).join("");
+  })();
+
   $("cdAnalyze").addEventListener("click", analyze);
   $("cdExampleDna").addEventListener("click", function () {
     input.value = EXAMPLE_DNA; typeSel.value = "auto"; state.record = 0; analyze(); input.focus();
@@ -736,7 +846,10 @@
   });
   typeSel.addEventListener("change", function () { if (!results.hidden) analyze(); });
   input.addEventListener("input", function () { state.record = 0; });
-  $("cdMinOrf").addEventListener("change", function () { if (!results.hidden) analyze(); });
+  ["cdMinOrf", "cdCode", "cdOrfMode", "cdAltStarts"].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener("change", function () { if (!results.hidden) analyze(); });
+  });
   input.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); analyze(); }
   });

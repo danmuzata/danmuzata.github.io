@@ -2377,3 +2377,31 @@ nav.nav-open .mobile-menu-toggle span:nth-child(3) { transform: translateY(-4.5p
   white-space: nowrap;
 }
 body.dark .dna-partial { color: #ff9b9b; }
+
+/* A checkbox option sits in the same control row as the selects. */
+.dna-opt--check { cursor: pointer; }
+.dna-opt--check input { margin: 0 2px 0 0; accent-color: var(--azure); }
+
+/* The selected ORF, marked inside the sequence it was found in. */
+.dna-seq mark {
+  background: rgba(2, 111, 194, 0.17);
+  color: inherit;
+  border-bottom: 2px solid var(--azure);
+  padding: 1px 0;
+}
+body.dark .dna-seq mark { background: rgba(90, 168, 232, 0.22); }
+.dna-seq mark .orf-start { font-weight: 700; color: #0f766e; }
+.dna-seq mark .orf-stop { font-weight: 700; color: #a32020; }
+body.dark .dna-seq mark .orf-start { color: #5ad1c0; }
+body.dark .dna-seq mark .orf-stop { color: #ff9b9b; }
+
+/* RSCU above 1 means the codon is used more than its synonyms would
+   predict; the tint is a reading aid, and the figure is always printed. */
+.dna-codon-rscu {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+.dna-codon--preferred { border-left: 2px solid var(--azure); }
+.dna-codon--preferred .dna-codon-rscu { color: var(--azure); }

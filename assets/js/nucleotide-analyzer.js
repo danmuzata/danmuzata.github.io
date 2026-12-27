@@ -20,22 +20,162 @@
      base3 TCAG within each of those. Laid out like this the 64 letters can be
      read straight off against any published copy of the table. */
   var BASES = "TCAG";
-  var AA_STRING =
-    "FFLLSSSSYY**CC*W" + // T..
-    "LLLLPPPPHHQQRRRR" + // C..
-    "IIIMTTTTNNKKSSRR" + // A..
-    "VVVVAAAADDEEGGGG";   // G..
+  /* NCBI genetic code tables, generated from Biopython 1.86 by
+     scripts/gen_codes.py. The amino acid string is indexed TCAG x TCAG x TCAG,
+     the same order the NCBI tables use, so index = 16*b1 + 4*b2 + b3. */
+  var CODE_ORDER = "TCAG";
+  var GENETIC_CODES = {
+    1: {
+      name: "Standard",
+      aa: "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG", "CTG", "TTG"],
+      stops: ["TAA", "TAG", "TGA"]
+    },
+    2: {
+      name: "Vertebrate Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSS**VVVVAAAADDEEGGGG",
+      starts: ["ATA", "ATC", "ATG", "ATT", "GTG"],
+      stops: ["AGA", "AGG", "TAA", "TAG"]
+    },
+    3: {
+      name: "Yeast Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWTTTTPPPPHHQQRRRRIIMMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATA", "ATG", "GTG"],
+      stops: ["TAA", "TAG"]
+    },
+    4: {
+      name: "Mold Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATA", "ATC", "ATG", "ATT", "CTG", "GTG", "TTA", "TTG"],
+      stops: ["TAA", "TAG"]
+    },
+    5: {
+      name: "Invertebrate Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSSSSVVVVAAAADDEEGGGG",
+      starts: ["ATA", "ATC", "ATG", "ATT", "GTG", "TTG"],
+      stops: ["TAA", "TAG"]
+    },
+    6: {
+      name: "Ciliate Nuclear",
+      aa: "FFLLSSSSYYQQCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG"],
+      stops: ["TGA"]
+    },
+    9: {
+      name: "Echinoderm Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNNKSSSSVVVVAAAADDEEGGGG",
+      starts: ["ATG", "GTG"],
+      stops: ["TAA", "TAG"]
+    },
+    10: {
+      name: "Euplotid Nuclear",
+      aa: "FFLLSSSSYY**CCCWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG"],
+      stops: ["TAA", "TAG"]
+    },
+    11: {
+      name: "Bacterial",
+      aa: "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATA", "ATC", "ATG", "ATT", "CTG", "GTG", "TTG"],
+      stops: ["TAA", "TAG", "TGA"]
+    },
+    12: {
+      name: "Alternative Yeast Nuclear",
+      aa: "FFLLSSSSYY**CC*WLLLSPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG", "CTG"],
+      stops: ["TAA", "TAG", "TGA"]
+    },
+    13: {
+      name: "Ascidian Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNKKSSGGVVVVAAAADDEEGGGG",
+      starts: ["ATA", "ATG", "GTG", "TTG"],
+      stops: ["TAA", "TAG"]
+    },
+    14: {
+      name: "Alternative Flatworm Mitochondrial",
+      aa: "FFLLSSSSYYY*CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNNKSSSSVVVVAAAADDEEGGGG",
+      starts: ["ATG"],
+      stops: ["TAG"]
+    },
+    16: {
+      name: "Chlorophycean Mitochondrial",
+      aa: "FFLLSSSSYY*LCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG"],
+      stops: ["TAA", "TGA"]
+    },
+    21: {
+      name: "Trematode Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIMMTTTTNNNKSSSSVVVVAAAADDEEGGGG",
+      starts: ["ATG", "GTG"],
+      stops: ["TAA", "TAG"]
+    },
+    22: {
+      name: "Scenedesmus obliquus Mitochondrial",
+      aa: "FFLLSS*SYY*LCC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG"],
+      stops: ["TAA", "TCA", "TGA"]
+    },
+    23: {
+      name: "Thraustochytrium Mitochondrial",
+      aa: "FF*LSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG", "ATT", "GTG"],
+      stops: ["TAA", "TAG", "TGA", "TTA"]
+    },
+    24: {
+      name: "Pterobranchia Mitochondrial",
+      aa: "FFLLSSSSYY**CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSSKVVVVAAAADDEEGGGG",
+      starts: ["ATG", "CTG", "GTG", "TTG"],
+      stops: ["TAA", "TAG"]
+    },
+    25: {
+      name: "Candidate Division SR1",
+      aa: "FFLLSSSSYY**CCGWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG", "GTG", "TTG"],
+      stops: ["TAA", "TAG"]
+    },
+    26: {
+      name: "Pachysolen tannophilus Nuclear",
+      aa: "FFLLSSSSYY**CC*WLLLAPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG",
+      starts: ["ATG", "CTG"],
+      stops: ["TAA", "TAG", "TGA"]
+    },
+    33: {
+      name: "Cephalodiscidae Mitochondrial",
+      aa: "FFLLSSSSYYY*CCWWLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSSKVVVVAAAADDEEGGGG",
+      starts: ["ATG", "CTG", "GTG", "TTG"],
+      stops: ["TAG"]
+    }
+  };
 
-  var CODON_TABLE = (function () {
-    var t = {}, i = 0, a, b, c;
+  var DEFAULT_CODE = 1;
+
+  /* Build a codon -> amino acid map for one table, once, on first use. */
+  var CODE_CACHE = {};
+  function codeTable(id) {
+    id = GENETIC_CODES[id] ? id : DEFAULT_CODE;
+    if (CODE_CACHE[id]) return CODE_CACHE[id];
+    var def = GENETIC_CODES[id], map = {}, i = 0, a, b, c;
     for (a = 0; a < 4; a++)
       for (b = 0; b < 4; b++)
         for (c = 0; c < 4; c++)
-          t[BASES[a] + BASES[b] + BASES[c]] = AA_STRING[i++];
-    return t;
-  })();
+          map[CODE_ORDER[a] + CODE_ORDER[b] + CODE_ORDER[c]] = def.aa[i++];
+    CODE_CACHE[id] = {
+      id: id, name: def.name, map: map,
+      starts: def.starts, stops: def.stops
+    };
+    return CODE_CACHE[id];
+  }
 
-  var STOP_CODONS = ["TAA", "TAG", "TGA"];
+  function codeList() {
+    return Object.keys(GENETIC_CODES).map(function (k) {
+      return { id: Number(k), name: GENETIC_CODES[k].name };
+    }).sort(function (a, b) { return a.id - b.id; });
+  }
+
+  // Table 1 stays available under the old names so nothing that already
+  // depends on them has to change.
+  var CODON_TABLE = codeTable(DEFAULT_CODE).map;
+  var STOP_CODONS = GENETIC_CODES[DEFAULT_CODE].stops;
   var START_CODON = "ATG";
 
   /* IUPAC nucleotide codes: which concrete bases each one stands for. */
@@ -199,8 +339,9 @@
   /* An ambiguous codon is translated only when every base it could stand for
      gives the same amino acid — GGN is unambiguously glycine, NNN is not
      anything. Otherwise X, rather than a guess. */
-  function translateCodon(codon) {
-    if (CODON_TABLE[codon]) return CODON_TABLE[codon];
+  function translateCodon(codon, codeId) {
+    var TBL = codeTable(codeId === undefined ? DEFAULT_CODE : codeId).map;
+    if (TBL[codon]) return TBL[codon];
     var sets = [];
     for (var i = 0; i < 3; i++) {
       var opts = IUPAC[codon.charAt(i)];
@@ -211,7 +352,7 @@
     for (var a = 0; a < sets[0].length; a++) {
       for (var b = 0; b < sets[1].length; b++) {
         for (var c = 0; c < sets[2].length; c++) {
-          var aa = CODON_TABLE[sets[0][a] + sets[1][b] + sets[2][c]];
+          var aa = TBL[sets[0][a] + sets[1][b] + sets[2][c]];
           if (seen === null) seen = aa;
           else if (seen !== aa) return "X";
         }
@@ -222,9 +363,10 @@
 
   function translate(dna, opts) {
     opts = opts || {};
+    var code = opts.code === undefined ? DEFAULT_CODE : opts.code;
     var protein = "";
     for (var i = 0; i + 3 <= dna.length; i += 3) {
-      var aa = translateCodon(dna.substr(i, 3));
+      var aa = translateCodon(dna.substr(i, 3), code);
       if (aa === "*" && opts.toStop) break;
       protein += aa;
     }
@@ -233,57 +375,85 @@
 
   /* Six frames: +1..+3 read along the sequence, -1..-3 along its reverse
      complement. The offset is the number of bases skipped at the 5' end. */
-  function sixFrames(dna) {
+  function sixFrames(dna, codeId) {
     var rc = reverseComplement(dna);
-    var frames = [];
+    var frames = [], o = { code: codeId === undefined ? DEFAULT_CODE : codeId };
     for (var f = 0; f < 3; f++) {
-      frames.push({ name: "+" + (f + 1), strand: "+", offset: f, protein: translate(dna.slice(f)) });
+      frames.push({ name: "+" + (f + 1), strand: "+", offset: f, protein: translate(dna.slice(f), o) });
     }
     for (var r = 0; r < 3; r++) {
-      frames.push({ name: "-" + (r + 1), strand: "-", offset: r, protein: translate(rc.slice(r)) });
+      frames.push({ name: "-" + (r + 1), strand: "-", offset: r, protein: translate(rc.slice(r), o) });
     }
     return frames;
   }
 
   /* ---------------------------------------------------------------- ORFs */
 
-  function isStop(codon) {
-    return STOP_CODONS.indexOf(codon) !== -1;
+  function isStop(codon, codeId) {
+    return codeTable(codeId === undefined ? DEFAULT_CODE : codeId).stops.indexOf(codon) !== -1;
   }
 
   /* Walks each frame and takes, between one stop and the next, the stretch
      that begins at the first ATG. Coordinates come back 1-based and always on
      the forward strand, so a reverse-strand hit can be looked up directly in
      the sequence the user pasted. */
-  function findORFs(dna, minAa) {
-    minAa = typeof minAa === "number" ? minAa : 30;
+  /* Open reading frames in all six frames.
+
+     Conventions, stated because they differ between tools:
+       - Coordinates are 1-based, inclusive, and always on the strand that
+         was pasted. dna.slice(start-1, end) returns that span; for a minus
+         strand ORF the coding sequence is its reverse complement. So:
+           strand "+"  ->  nt === dna.slice(start-1, end)
+           strand "-"  ->  nt === reverseComplement(dna.slice(start-1, end))
+       - The stop codon IS inside the nucleotide span, and is NOT counted in
+         the amino acid length. So ntLength === aaLength * 3 + 3 for an ORF
+         that terminates, and aaLength * 3 for one that runs off the end.
+       - An ORF here is a candidate: a stretch of sequence that could encode
+         a protein. It is not an annotated CDS and not evidence of a gene.
+
+     opts: { minAa, code, mode: "start-stop" | "stop-stop", altStarts,
+             allowPartial } */
+  function findORFs(dna, opts) {
+    if (typeof opts === "number") opts = { minAa: opts };
+    opts = opts || {};
+    var minAa = typeof opts.minAa === "number" ? opts.minAa : 30;
+    var codeId = opts.code === undefined ? DEFAULT_CODE : opts.code;
+    var code = codeTable(codeId);
+    var mode = opts.mode === "stop-stop" ? "stop-stop" : "start-stop";
+    var altStarts = !!opts.altStarts;
+    var allowPartial = opts.allowPartial !== false;
+    var starts = altStarts ? code.starts : ["ATG"];
     var L = dna.length;
     var rc = reverseComplement(dna);
     var orfs = [];
 
     [{ seq: dna, strand: "+" }, { seq: rc, strand: "-" }].forEach(function (src) {
       for (var f = 0; f < 3; f++) {
-        var orfStart = -1;
+        var open = -1, startCodon = null;
         for (var i = f; i + 3 <= src.seq.length; i += 3) {
           var codon = src.seq.substr(i, 3);
-          if (orfStart === -1) {
-            if (codon === START_CODON) orfStart = i;
-          } else if (isStop(codon)) {
-            push(src, f, orfStart, i + 2, true);
-            orfStart = -1;
+          if (open === -1) {
+            if (mode === "stop-stop") {
+              if (!isStop(codon, codeId)) { open = i; startCodon = codon; }
+            } else if (starts.indexOf(codon) !== -1) {
+              open = i; startCodon = codon;
+            }
+          } else if (isStop(codon, codeId)) {
+            push(src, f, open, i + 2, true, startCodon);
+            open = -1; startCodon = null;
+            // in stop-to-stop the next stretch begins after this stop
           }
         }
-        if (orfStart !== -1) {
-          // runs off the end of what we were given, so no stop was seen
-          var lastFull = orfStart + Math.floor((src.seq.length - orfStart) / 3) * 3 - 1;
-          push(src, f, orfStart, lastFull, false);
+        if (open !== -1 && allowPartial) {
+          var lastFull = open + Math.floor((src.seq.length - open) / 3) * 3 - 1;
+          push(src, f, open, lastFull, false, startCodon);
         }
       }
     });
 
-    function push(src, frame, startIdx, endIdx, hasStop) {
+    function push(src, frame, startIdx, endIdx, hasStop, startCodon) {
       var nt = src.seq.slice(startIdx, endIdx + 1);
-      var protein = translate(nt, { toStop: true });
+      var protein = translate(nt, { toStop: true, code: codeId });
       if (protein.length < minAa) return;
       var start1, end1;
       if (src.strand === "+") {
@@ -302,6 +472,11 @@
         ntLength: nt.length,
         aaLength: protein.length,
         hasStop: hasStop,
+        partial: !hasStop,
+        startCodon: startCodon,
+        canonicalStart: startCodon === "ATG",
+        code: codeId,
+        mode: mode,
         nt: nt,
         protein: protein
       });
@@ -313,29 +488,76 @@
     return orfs;
   }
 
+
   /* --------------------------------------------------------- codon usage */
 
-  function codonUsage(cds) {
-    var counts = {}, total = 0;
-    for (var i = 0; i + 3 <= cds.length; i += 3) {
+  /* Codon usage with relative synonymous codon usage.
+
+     RSCU = observed count / expected count under equal usage within the
+     amino acid's synonymous family, i.e. observed / (family total / family
+     size). RSCU of 1 means the codon is used exactly as often as its
+     synonyms; above 1 means preferred. It is a within-family measure, so it
+     needs no reference table and says nothing about any particular species.
+
+     This is deliberately NOT a codon adaptation index: CAI requires a
+     reference usage table from a compatible organism, which the page has no
+     way to know. */
+  function codonUsage(cds, opts) {
+    opts = opts || {};
+    var codeId = opts.code === undefined ? DEFAULT_CODE : opts.code;
+    var counts = {}, total = 0, incomplete = 0, unresolved = 0;
+    for (var i = 0; i < cds.length; i += 3) {
       var codon = cds.substr(i, 3);
+      if (codon.length < 3) { incomplete += codon.length; break; }
       counts[codon] = (counts[codon] || 0) + 1;
       total++;
     }
+
+    // group by the amino acid each codon encodes under the chosen table
+    var families = {};
+    Object.keys(counts).forEach(function (codon) {
+      var aa = translateCodon(codon, codeId);
+      if (aa === "X") unresolved += counts[codon];
+      if (!families[aa]) families[aa] = { total: 0, codons: [] };
+      families[aa].total += counts[codon];
+      families[aa].codons.push(codon);
+    });
+
+    /* Family size is the number of synonymous codons in the genetic code,
+       not the number seen here: a codon absent from this sequence still
+       counts towards what equal usage would mean. */
+    var tbl = codeTable(codeId).map, famSize = {};
+    Object.keys(tbl).forEach(function (c) {
+      famSize[tbl[c]] = (famSize[tbl[c]] || 0) + 1;
+    });
+
     var rows = Object.keys(counts).map(function (codon) {
+      var aa = translateCodon(codon, codeId);
+      var fam = families[aa];
+      var size = famSize[aa] || fam.codons.length;
+      var expected = fam.total / size;
       return {
         codon: codon,
-        aa: CODON_TABLE[codon] || translateCodon(codon),
+        aa: aa,
+        isStop: codeTable(codeId).stops.indexOf(codon) !== -1,
         count: counts[codon],
         percent: total ? counts[codon] / total * 100 : 0,
-        perThousand: total ? counts[codon] / total * 1000 : 0
+        perThousand: total ? counts[codon] / total * 1000 : 0,
+        familyTotal: fam.total,
+        familySize: size,
+        familyPercent: fam.total ? counts[codon] / fam.total * 100 : null,
+        rscu: expected ? counts[codon] / expected : null
       };
     });
     rows.sort(function (a, b) {
       return a.aa === b.aa ? b.count - a.count : (a.aa < b.aa ? -1 : a.aa > b.aa ? 1 : 0);
     });
-    return { total: total, rows: rows };
+    return {
+      total: total, rows: rows, code: codeId,
+      incompleteBases: incomplete, unresolvedCodons: unresolved
+    };
   }
+
 
   /* ------------------------------------------------- physical properties */
 
@@ -402,6 +624,10 @@
 
   return {
     CODON_TABLE: CODON_TABLE,
+    GENETIC_CODES: GENETIC_CODES,
+    codeTable: codeTable,
+    codeList: codeList,
+    DEFAULT_CODE: DEFAULT_CODE,
     STOP_CODONS: STOP_CODONS,
     IUPAC: IUPAC,
     parseInput: parseInput,

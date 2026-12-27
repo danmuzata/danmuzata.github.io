@@ -79,7 +79,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=469cc3ea">
+<link rel="stylesheet" href="../assets/css/style.css?v=62a59a9c">
 </head>
 
 <body>
@@ -385,6 +385,21 @@
         <input type="number" id="cdMinOrf" min="1" max="2000" step="1" value="30">
         aa
       </label>
+      <label class="dna-opt" for="cdCode">
+        Genetic code
+        <select id="cdCode" class="dna-select"></select>
+      </label>
+      <label class="dna-opt" for="cdOrfMode">
+        ORFs
+        <select id="cdOrfMode" class="dna-select">
+          <option value="start-stop" selected>Start to stop</option>
+          <option value="stop-stop">Stop to stop</option>
+        </select>
+      </label>
+      <label class="dna-opt dna-opt--check" for="cdAltStarts">
+        <input type="checkbox" id="cdAltStarts">
+        Alternative start codons
+      </label>
     </div>
 
     <p class="dna-hint">
@@ -447,16 +462,38 @@
         whenever they differ.
       </p>
       <p class="dna-method">
-        <b>Genetic code.</b> The standard code, NCBI translation table 1. An ambiguous codon is
-        translated only when every base it could stand for gives the same residue &mdash;
-        <code>GGN</code> is glycine, <code>ATN</code> is <code>X</code>.
+        <b>Genetic code.</b> Twenty NCBI translation tables are available, defaulting to table 1,
+        the standard code. They are generated from Biopython rather than typed in, and the test
+        suite re-derives all 1,340 codon assignments from the same source on every run. The code
+        is never guessed from the sequence: a mitochondrial gene read under table 1 gives a wrong
+        protein silently, so the choice is always yours. An ambiguous codon is translated only
+        when every base it could stand for gives the same residue &mdash; <code>GGN</code> is
+        glycine, <code>ATN</code> is <code>X</code>.
       </p>
       <p class="dna-method">
-        <b>Open reading frames.</b> Each of the six frames is walked from stop to stop and the
-        stretch beginning at the first ATG is reported. Coordinates are 1-based and always on
-        the strand you pasted, so a reverse-strand hit can be sliced straight out of your own
-        sequence. The longest ORF is what gets carried into the protein stage unless you pick
-        another.
+        <b>Open reading frames.</b> All six frames are searched. In <b>start-to-stop</b> mode a
+        run begins at a start codon and ends at the first in-frame stop; in <b>stop-to-stop</b>
+        mode the whole stretch between stops is reported, which finds coding regions whose start
+        is missing or lies upstream of the sequence you have. Alternative start codons can be
+        enabled and come from the selected table, so what counts as a start changes with the
+        code. Coordinates are 1-based and inclusive on the strand you pasted: for a forward hit
+        that span is the coding sequence, and for a reverse hit the coding sequence is its
+        reverse complement. The stop codon is <i>inside</i> the nucleotide span and
+        <i>excluded</i> from the amino acid length, so a terminating ORF has
+        <code>nt = aa &times; 3 + 3</code>. An ORF here is a <b>candidate</b> &mdash; a stretch
+        that could encode a protein. It is not an annotated coding sequence and not evidence of
+        a gene. The longest is carried into the protein stage unless you pick another.
+      </p>
+      <p class="dna-method">
+        <b>Codon usage and RSCU.</b> Raw counts, share of all codons, and relative synonymous
+        codon usage: the observed count divided by what equal use of that amino acid&rsquo;s
+        synonymous codons would predict. A value of 1 means no preference and above 1 means
+        preferred. Family size comes from the genetic code, not from the codons present, so a
+        synonym absent from your sequence still counts towards what equal usage would mean &mdash;
+        a single-codon family such as methionine is therefore always exactly 1. Stop codons are
+        listed apart from the coding grid, and a trailing partial codon is reported rather than
+        counted. This is deliberately <b>not</b> a codon adaptation index: CAI needs a reference
+        usage table from a compatible organism, which this page has no way to know.
       </p>
       <p class="dna-method">
         <b>Molecular weight and formula.</b> Average residue masses summed, plus one water for
@@ -531,9 +568,9 @@
 </footer>
 
 
-<script src="../assets/js/nucleotide-analyzer.js?v=07b520ba"></script>
+<script src="../assets/js/nucleotide-analyzer.js?v=9713cb90"></script>
 <script src="../assets/js/protein-analyzer.js?v=0891fd9e"></script>
-<script src="../assets/js/seqbench-ui.js?v=0439a17f"></script>
+<script src="../assets/js/seqbench-ui.js?v=53736711"></script>
 
 <script>
 (function () {
