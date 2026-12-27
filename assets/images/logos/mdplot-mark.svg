@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 292" width="640" height="292"
+     role="img" aria-labelledby="mdplot-mark-title">
+  <title id="mdplot-mark-title">Two molecular dynamics traces rising and levelling off on a plotted axis, one above the other, with a shaded analysis region over the flat portion</title>
+
+  <!-- axes -->
+  <line x1="56" y1="34" x2="56" y2="248" stroke="#9fb4c7" stroke-width="2.5"
+        stroke-linecap="round"/>
+  <line x1="56" y1="248" x2="600" y2="248" stroke="#9fb4c7" stroke-width="2.5"
+        stroke-linecap="round"/>
+
+  <!-- tick marks -->
+  <g stroke="#cfd8e0" stroke-width="2">
+    <line x1="50" y1="200" x2="56" y2="200"/>
+    <line x1="50" y1="150" x2="56" y2="150"/>
+    <line x1="50" y1="100" x2="56" y2="100"/>
+    <line x1="200" y1="248" x2="200" y2="254"/>
+    <line x1="344" y1="248" x2="344" y2="254"/>
+    <line x1="488" y1="248" x2="488" y2="254"/>
+  </g>
+
+  <!-- the analysis region: the equilibrated part a user would average over -->
+  <rect x="272" y="34" width="328" height="214" fill="#026fc2" fill-opacity="0.06"/>
+  <line x1="272" y1="34" x2="272" y2="248" stroke="#026fc2" stroke-width="1.5"
+        stroke-dasharray="5 4" stroke-opacity="0.55"/>
+
+  <!-- trace 1: rises and plateaus low -->
+  <polyline fill="none" stroke="#026fc2" stroke-width="3"
+            stroke-linejoin="round" stroke-linecap="round"
+            points="56,224 70,212 84,206 98,196 112,192 126,184 140,180 154,176 168,170
+                    182,172 196,166 210,170 224,164 238,166 252,162 266,166 280,160
+                    294,164 308,160 322,164 336,158 350,164 364,159 378,165 392,160
+                    406,163 420,158 434,164 448,159 462,163 476,158 490,164 504,160
+                    518,163 532,158 546,163 560,159 574,163 588,160 600,162"/>
+
+  <!-- trace 2: rises further and plateaus higher -->
+  <polyline fill="none" stroke="#d1495b" stroke-width="3"
+            stroke-linejoin="round" stroke-linecap="round"
+            points="56,226 70,210 84,198 98,184 112,172 126,158 140,148 154,136 168,126
+                    182,122 196,114 210,116 224,108 238,112 252,104 266,110 280,102
+                    294,108 308,101 322,108 336,100 350,107 364,99 378,106 392,100
+                    406,105 420,98 434,106 448,100 462,105 476,99 490,106 504,101
+                    518,104 532,99 546,105 560,100 574,104 588,101 600,103"/>
+</svg>

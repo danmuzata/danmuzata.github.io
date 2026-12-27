@@ -2708,3 +2708,102 @@ body.dark .cv-other { color: #ffd54f; }
   .cv-track svg { height: 72px; }
   .cv-track-head { font-size: 0.72rem; }
 }
+
+/* ==========================================================================
+   MDPlot (tools/mdplot.html)
+   Reuses the shared input, stat, notice and table styles. New here: the
+   figure frame, the series list and the histogram strip.
+   ========================================================================== */
+
+.md-series-list { margin: 14px 0 4px; }
+.md-list { width: 100%; }
+.md-list input[type="text"] {
+  width: 100%;
+  min-width: 90px;
+  padding: 3px 6px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.md-list input[type="text"]:focus {
+  outline: none;
+  border-color: var(--azure);
+}
+.md-list td:first-child, .md-list th:first-child { text-align: center; width: 48px; }
+
+.md-figure, .md-multiples { margin: 4px 0 10px; }
+.md-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+.md-multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 14px;
+}
+
+.md-na {
+  color: var(--ink-faint);
+  font-style: italic;
+  cursor: help;
+  border-bottom: 1px dotted var(--line-strong);
+}
+
+.md-hist { margin: 0 0 20px; }
+.md-hist:last-child { margin-bottom: 0; }
+.md-hist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.md-hist-note {
+  font-weight: 400;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+}
+.md-hist-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 84px;
+  padding: 0 1px;
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.md-hist-bar {
+  flex: 1 1 0;
+  min-height: 1px;
+  border-radius: 1px 1px 0 0;
+  opacity: 0.85;
+}
+.md-hist-bar:hover { opacity: 1; }
+.md-hist-axis {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+@media (max-width: 680px) {
+  .md-multiples { grid-template-columns: 1fr; }
+  .md-hist-bars { height: 64px; }
+  .md-list { font-size: 0.74rem; }
+}

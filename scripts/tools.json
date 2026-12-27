@@ -105,5 +105,31 @@
       "Per-column and frequency CSV export",
       "Consensus FASTA and JSON export"
     ]
+  },
+  "mdplot": {
+    "url": "https://danmuzata.github.io/tools/mdplot.html",
+    "file": "mdplot.html",
+    "name": "MDPlot",
+    "title": "MDPlot \u2014 molecular dynamics analysis plotter | Danny Muzata",
+    "desc": "A free in-browser plotter for GROMACS XVG and tabular molecular dynamics output. Overlay RMSD, RMSF, radius of gyration, SASA and energy series, convert units explicitly, select an analysis range, and export a real vector SVG. Standard deviation is reported as descriptive spread, never as a standard error over correlated frames, and replicas are summarised from replica means. Nothing is uploaded.",
+    "body": "body_mdplot.py",
+    "scripts": [
+      "xvg-core.js",
+      "mdplot-ui.js"
+    ],
+    "features": [
+      "Reads GROMACS XVG metadata, legends and dataset blocks",
+      "Reads CSV and TSV with a header row",
+      "Keeps every y column as its own series",
+      "Explicit unit conversion for time, length, area and energy",
+      "Count, mean, sample SD, median, quartiles, min and max",
+      "User-selected analysis range without interpolation",
+      "Across-replica statistics from replica means",
+      "Histogram of the selected range",
+      "Rolling mean drawn alongside the raw trace",
+      "Overlay or small-multiple layout",
+      "Downsampling for drawing only, never for statistics",
+      "Vector SVG, PNG, plot-data CSV, summary CSV and JSON export"
+    ]
   }
 }
