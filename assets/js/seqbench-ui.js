@@ -214,7 +214,7 @@
 
   /* ------------------------------------------------------- stage: protein */
 
-  function proteinStage(protein, sourceNote) {
+  function proteinStage(protein, sourceNote, parsed) {
     var defined = protein.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, "");
     if (!defined.length) {
       return '<p class="dna-empty">No defined residues to analyse.</p>';
@@ -232,9 +232,29 @@
 
     if (sourceNote) body += notice("", sourceNote);
 
+    /* Every figure below is computed from residues with a defined side
+       chain. When some of the chain is X/B/Z/J/U/O those residues are not
+       in the sum, so the weight is the weight of a shorter molecule than
+       the one pasted. Saying "619.78 Da" without saying that would be a
+       precise answer to a question nobody asked. */
+    var partial = parsed && parsed.coverage !== null && parsed.coverage < 1;
+    if (partial) {
+      var missing = parsed.parsedLength - defined.length;
+      body += notice("warn",
+        "<b>Partial estimate.</b> " + missing + " of " + parsed.parsedLength +
+        " residues have no defined side chain, so they are excluded from every figure below. " +
+        "The values describe the remaining " + defined.length + " residues (" +
+        num(parsed.coverage * 100, 1) + "% coverage), not the molecule as pasted \u2014 the " +
+        "molecular weight in particular is lower than the real one by however much the " +
+        "missing residues weigh.");
+    }
+
     body += '<div class="dna-stats">' +
-      stat(int(defined.length), "aa", "Length") +
-      stat(num(mw / 1000, 2), "kDa", "Molecular weight", mw ? mw.toFixed(2) + " Da" : "") +
+      stat(int(defined.length), "aa", partial ? "Defined length" : "Length",
+        partial ? parsed.parsedLength + " residues parsed, " + defined.length + " with a defined side chain" : "") +
+      stat((partial ? "~" : "") + num(mw / 1000, 2), "kDa",
+        partial ? "Weight, partial" : "Molecular weight",
+        (mw ? mw.toFixed(2) + " Da" : "") + (partial ? " \u2014 defined residues only" : "")) +
       stat(num(pi, 2), "", "Theoretical pI") +
       stat(num(gv, 3), "", "GRAVY") +
       stat(num(ii, 2), "", "Instability index",
@@ -261,14 +281,17 @@
     }).join("");
     body += panel("Amino acid composition",
       c.defined + " defined residues" + (c.other ? ", " + c.other + " unknown" : ""),
-      '<div class="dna-bars">' + classBars + "</div>" +
+      '<div class="dna-bars dna-bars--labelled">' + classBars + "</div>" +
       '<div class="dna-codon-grid" style="margin-top:14px">' + cells + "</div>");
 
     /* -- physical properties -- */
     body += panel("Physical properties", "",
       '<div class="dna-table-wrap"><table class="dna-table"><tbody>' +
       row("Molecular weight", num(mw, 2) + " Da") +
-      row("Molecular formula", formula ? formula.text + " (" + int(formula.total) + " atoms)" : "\u2014") +
+      row("Molecular formula", formula
+        ? formula.text + " (" + int(formula.total) + " atoms)" +
+          (partial ? ' <span class="dna-partial">defined residues only</span>' : "")
+        : "\u2014") +
       row("Theoretical pI", num(pi, 2)) +
       row("Net charge at pH 7.0", num(P.chargeAtPH(protein, 7), 2)) +
       row("Net charge at pH 7.4", num(P.chargeAtPH(protein, 7.4), 2)) +
@@ -413,7 +436,18 @@
 
     if (choice === "auto" && kind === "nucleotide" && detected.confidence < 1) {
       msgs += notice("", "Read as a nucleotide sequence (" + num(detected.confidence * 100, 0) +
-        "% A/C/G/T/U/N). Use the selector above to force a different reading.");
+        "% A/C/G/T/U/N). Use <b>Read as</b> above to force a different reading.");
+    }
+
+    /* A, C, G and T are all amino acid codes too, so an ACGT-only string is
+       a valid peptide as well as valid DNA. The DNA reading is almost always
+       the intended one, which is why this is a note and not a prompt \u2014 but
+       the reader is told, because the page cannot know. */
+    if (choice === "auto" &&
+        P.readingIsAmbiguous(N.parseInput(raw, state.record).sequence)) {
+      msgs += notice("", "This sequence contains only A, C, G and T, which also spell a valid " +
+        "peptide (Ala-Cys-Gly-Thr). It has been read as <b>" + kind +
+        "</b>; switch with <b>Read as</b> if that is wrong.");
     }
 
     var html = "";
@@ -433,6 +467,21 @@
             return "<code>" + esc(ch) + "</code>\u00d7" + pp.invalid[ch];
           }).join(", ") + ".");
       }
+      if (pp.gapsRemoved) {
+        msgs += notice("", "Removed " + pp.gapsRemoved + " alignment gap" +
+          (pp.gapsRemoved === 1 ? "" : "s") + " (<code>-</code> or <code>.</code>). " +
+          "Positions below are numbered on the ungapped sequence, not on the alignment column.");
+      }
+      if (pp.stopsRemoved) {
+        msgs += notice(pp.internalStops ? "warn" : "",
+          "Removed " + pp.stopsRemoved + " stop character" + (pp.stopsRemoved === 1 ? "" : "s") +
+          " (<code>*</code>)." +
+          (pp.internalStops
+            ? " <b>" + pp.internalStops + " of them sit inside the sequence</b>, not at the end, " +
+              "which usually means the reading frame is wrong or the record holds more than one " +
+              "product. The residues on both sides are being analysed as a single chain."
+            : " A terminal stop is expected and has no effect on the figures."));
+      }
       if (pp.unknownCount) {
         msgs += notice("", pp.unknownCount + " residue" + (pp.unknownCount === 1 ? "" : "s") +
           " with no defined side chain (X, B, Z, J, U, O). They are excluded from every figure rather than guessed at.");
@@ -444,7 +493,7 @@
       html += notice("", "The arrow in the central dogma runs one way. From a protein sequence " +
         "there is no single nucleotide sequence to go back to \u2014 the code is degenerate, so most " +
         "residues have several codons. Only the protein stage is shown.");
-      html += stageBlock("cdStageProtein", "III", "Protein", "the gene product", proteinStage(pp.defined, ""));
+      html += stageBlock("cdStageProtein", "III", "Protein", "the gene product", proteinStage(pp.defined, "", pp));
     } else {
       var np = N.parseInput(raw, state.record);
       state.record = np.recordIndex;
@@ -457,6 +506,11 @@
           }).join(", ") + ". Check the reading frame before trusting the translation.");
       }
       if (np.mixedTU) msgs += notice("warn", "This sequence contains both T and U. Read as DNA, with U treated as T.");
+      if (np.rawLength !== np.parsedLength) {
+        msgs += notice("", "Pasted " + int(np.rawLength) + " non-space characters, parsed " +
+          int(np.parsedLength) + " bases. The difference is line numbers, digits and any " +
+          "character listed above.");
+      }
       var comp = N.composition(dna);
       if (comp.ambiguous) {
         msgs += notice("", comp.ambiguous + " ambiguous base" + (comp.ambiguous === 1 ? "" : "s") +
@@ -478,7 +532,7 @@
         nucleotideStage(dna, np, np.isRNA) + orfPanel(orfs, minAa));
       html += stageBlock("cdStageRna", "II", "RNA", "transcription", rnaStage(dna, chosen.orf));
       html += stageBlock("cdStageProtein", "III", "Protein", "translation",
-        proteinStage(chosen.protein, chosen.note));
+        proteinStage(chosen.protein, chosen.note, P.parseProtein(chosen.protein)));
     }
 
     messages.innerHTML = msgs;

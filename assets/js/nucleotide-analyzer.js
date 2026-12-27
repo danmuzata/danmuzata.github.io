@@ -124,6 +124,11 @@
       records: recs.map(function (r, i) {
         return { index: i, header: r.header || "record " + (i + 1) };
       }),
+      /* Raw is what was pasted for this record, parsed is what survived
+         cleaning. Showing both means a reader can see at a glance that
+         characters went missing, instead of trusting a single number. */
+      rawLength: joined.replace(/\s/g, "").length,
+      parsedLength: clean.length,
       sequence: clean,                 // as typed, U kept
       dna: clean.replace(/U/g, "T"),   // canonical DNA form used for analysis
       isRNA: hasU && !hasT,

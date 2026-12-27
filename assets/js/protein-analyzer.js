@@ -128,14 +128,20 @@
     var headers = rec.header ? [rec.header] : [];
     var upper = rec.body.join("").replace(/[\s\d]/g, "").toUpperCase();
 
-    var clean = "", invalid = {}, unknown = 0, stops = 0;
+    /* Gaps and stops are counted apart. A dash is alignment padding and a
+       star is a terminator; lumping them together would let an aligned
+       sequence look as though it were full of stop codons. */
+    var clean = "", invalid = {}, unknown = 0, stops = 0, gaps = 0, internalStops = 0;
     for (var i = 0; i < upper.length; i++) {
       var ch = upper.charAt(i);
       if (AA20.indexOf(ch) !== -1) clean += ch;
       else if (ch === "X" || ch === "B" || ch === "Z" || ch === "J" || ch === "U" || ch === "O") {
         clean += ch; unknown++;
-      } else if (ch === "*" || ch === "-") {
+      } else if (ch === "*") {
         stops++;
+        if (upper.slice(i + 1).replace(/[^A-Z*]/g, "").length) internalStops++;
+      } else if (ch === "-" || ch === ".") {
+        gaps++;
       } else {
         invalid[ch] = (invalid[ch] || 0) + 1;
       }
@@ -152,6 +158,14 @@
       defined: clean.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, ""),
       unknownCount: unknown,
       stopsRemoved: stops,
+      internalStops: internalStops,
+      gapsRemoved: gaps,
+      rawLength: rec.body.join("").replace(/\s/g, "").length,
+      parsedLength: clean.length,
+      /* Fraction of parsed residues that have a defined side chain. Every
+         property below is computed from those only, so this is the number
+         that says how much of the molecule the figures actually describe. */
+      coverage: clean.length ? clean.replace(/[^ACDEFGHIKLMNPQRSTVWY]/g, "").length / clean.length : null,
       invalid: invalid,
       invalidCount: Object.keys(invalid).reduce(function (n, k) { return n + invalid[k]; }, 0)
     };
@@ -161,6 +175,21 @@
      the call is made on how overwhelmingly the sequence is built from them.
      The page exposes an override, because a heuristic should never be the
      last word on what someone pasted. */
+  /* A sequence of only A, C, G and T is valid DNA *and* a valid peptide
+     (Ala-Cys-Gly-Thr). A confident guess hides that, so the caller is told
+     the reading is contested and can ask instead of assuming. */
+  function readingIsAmbiguous(seq) {
+    var s = String(seq || "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (!s.length) return false;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      // must be readable as a nucleotide AND as an amino acid
+      if ("ACGT".indexOf(ch) === -1) return false;
+      if (AA20.indexOf(ch) === -1) return false;
+    }
+    return true;
+  }
+
   function detectType(seq) {
     var s = String(seq || "").toUpperCase().replace(/[^A-Z*]/g, "");
     if (!s.length) return { type: "empty", confidence: 0 };
@@ -426,6 +455,7 @@
     parseProtein: parseProtein,
     splitRecords: splitRecords,
     detectType: detectType,
+    readingIsAmbiguous: readingIsAmbiguous,
     composition: composition,
     molecularWeight: molecularWeight,
     molecularFormula: molecularFormula,

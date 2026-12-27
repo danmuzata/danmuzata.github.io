@@ -79,7 +79,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=d0ab03be">
+<link rel="stylesheet" href="../assets/css/style.css?v=469cc3ea">
 </head>
 
 <body>
@@ -431,6 +431,22 @@
         concentration.
       </p>
       <p class="dna-method">
+        <b>Undefined residues and coverage.</b> X, B, Z, J, U and O have no single side chain,
+        so they are excluded from weight, pI, charge, hydropathy and every other property. When
+        any are present the figures describe a shorter molecule than the one pasted, and the
+        page says so and gives the coverage rather than printing a precise-looking number for a
+        sequence it has not fully read.
+      </p>
+      <p class="dna-method">
+        <b>Gaps, stops and stripped characters.</b> An alignment gap (<code>-</code> or
+        <code>.</code>) and a stop (<code>*</code>) are counted and reported separately: a gap is
+        padding, a stop is a terminator, and treating them alike would make an aligned sequence
+        look full of stop codons. Positions are numbered on the ungapped sequence. A stop inside
+        the sequence rather than at the end is flagged, because it usually means the frame is
+        wrong or the record holds more than one product. Raw and parsed lengths are both shown
+        whenever they differ.
+      </p>
+      <p class="dna-method">
         <b>Genetic code.</b> The standard code, NCBI translation table 1. An ambiguous codon is
         translated only when every base it could stand for gives the same residue &mdash;
         <code>GGN</code> is glycine, <code>ATN</code> is <code>X</code>.
@@ -515,9 +531,9 @@
 </footer>
 
 
-<script src="../assets/js/nucleotide-analyzer.js?v=f6cc5afd"></script>
-<script src="../assets/js/protein-analyzer.js?v=904bd667"></script>
-<script src="../assets/js/seqbench-ui.js?v=9e0b2f15"></script>
+<script src="../assets/js/nucleotide-analyzer.js?v=07b520ba"></script>
+<script src="../assets/js/protein-analyzer.js?v=0891fd9e"></script>
+<script src="../assets/js/seqbench-ui.js?v=0439a17f"></script>
 
 <script>
 (function () {
