@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 292" width="640" height="292"
+     role="img" aria-labelledby="mutcheck-mark-title">
+  <title id="mutcheck-mark-title">A reference sequence track above three variant rows, where accepted entries carry a tick, one rejected entry carries a cross, and one position is marked as missing data</title>
+
+  <!-- A reference row, then three variant rows. The point of the mark is
+       the verdict column on the right: two accepted, one rejected. -->
+
+  <!-- reference track -->
+  <g fill="#026fc2">
+    <rect x="40"  y="44" width="26" height="34" rx="4"/>
+    <rect x="76"  y="44" width="26" height="34" rx="4"/>
+    <rect x="112" y="44" width="26" height="34" rx="4"/>
+    <rect x="148" y="44" width="26" height="34" rx="4"/>
+    <rect x="184" y="44" width="26" height="34" rx="4"/>
+    <rect x="220" y="44" width="26" height="34" rx="4"/>
+    <rect x="256" y="44" width="26" height="34" rx="4"/>
+    <rect x="292" y="44" width="26" height="34" rx="4"/>
+    <rect x="328" y="44" width="26" height="34" rx="4"/>
+    <rect x="364" y="44" width="26" height="34" rx="4"/>
+    <rect x="400" y="44" width="26" height="34" rx="4"/>
+  </g>
+  <text x="40" y="34" font-family="monospace" font-size="15" fill="#8a9099">reference</text>
+
+  <!-- variant 1: one substitution, accepted -->
+  <g fill="#cfe0ef">
+    <rect x="40"  y="104" width="26" height="30" rx="4"/>
+    <rect x="76"  y="104" width="26" height="30" rx="4"/>
+    <rect x="148" y="104" width="26" height="30" rx="4"/>
+    <rect x="184" y="104" width="26" height="30" rx="4"/>
+    <rect x="220" y="104" width="26" height="30" rx="4"/>
+    <rect x="256" y="104" width="26" height="30" rx="4"/>
+    <rect x="292" y="104" width="26" height="30" rx="4"/>
+    <rect x="328" y="104" width="26" height="30" rx="4"/>
+    <rect x="364" y="104" width="26" height="30" rx="4"/>
+    <rect x="400" y="104" width="26" height="30" rx="4"/>
+  </g>
+  <rect x="112" y="104" width="26" height="30" rx="4" fill="#d1495b"/>
+  <!-- tick -->
+  <path d="M478 119 l11 12 20 -25" fill="none" stroke="#2e7d32" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- variant 2: a substitution and a missing position, accepted -->
+  <g fill="#cfe0ef">
+    <rect x="40"  y="156" width="26" height="30" rx="4"/>
+    <rect x="76"  y="156" width="26" height="30" rx="4"/>
+    <rect x="112" y="156" width="26" height="30" rx="4"/>
+    <rect x="148" y="156" width="26" height="30" rx="4"/>
+    <rect x="184" y="156" width="26" height="30" rx="4"/>
+    <rect x="256" y="156" width="26" height="30" rx="4"/>
+    <rect x="292" y="156" width="26" height="30" rx="4"/>
+    <rect x="364" y="156" width="26" height="30" rx="4"/>
+    <rect x="400" y="156" width="26" height="30" rx="4"/>
+  </g>
+  <rect x="328" y="156" width="26" height="30" rx="4" fill="#d1495b"/>
+  <!-- missing data: an outline, never a filled block -->
+  <rect x="220" y="156" width="26" height="30" rx="4"
+        fill="none" stroke="#b58900" stroke-width="3" stroke-dasharray="5 4"/>
+  <path d="M478 171 l11 12 20 -25" fill="none" stroke="#2e7d32" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- variant 3: rejected -->
+  <g fill="#e6e6e6">
+    <rect x="40"  y="208" width="26" height="30" rx="4"/>
+    <rect x="76"  y="208" width="26" height="30" rx="4"/>
+    <rect x="112" y="208" width="26" height="30" rx="4"/>
+    <rect x="148" y="208" width="26" height="30" rx="4"/>
+    <rect x="184" y="208" width="26" height="30" rx="4"/>
+    <rect x="220" y="208" width="26" height="30" rx="4"/>
+    <rect x="256" y="208" width="26" height="30" rx="4"/>
+    <rect x="292" y="208" width="26" height="30" rx="4"/>
+    <rect x="328" y="208" width="26" height="30" rx="4"/>
+    <rect x="364" y="208" width="26" height="30" rx="4"/>
+    <rect x="400" y="208" width="26" height="30" rx="4"/>
+  </g>
+  <!-- cross -->
+  <g stroke="#b3261e" stroke-width="7" stroke-linecap="round">
+    <line x1="480" y1="213" x2="508" y2="241"/>
+    <line x1="508" y1="213" x2="480" y2="241"/>
+  </g>
+
+  <!-- the verdict column, ruled off from the sequences -->
+  <line x1="452" y1="96" x2="452" y2="248" stroke="#d8dde2" stroke-width="2"/>
+</svg>

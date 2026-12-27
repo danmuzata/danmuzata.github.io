@@ -2504,3 +2504,146 @@ body.dark .aln-st-ambiguous td:nth-child(5) { color: #ffd54f; }
   .aln-row { grid-template-columns: 14px 44px max-content 44px; gap: 6px; }
   .aln-pos { font-size: 0.66rem; }
 }
+
+/* ==========================================================================
+   MutCheck (tools/mutcheck.html)
+   Reuses SeqBench's input, stat, notice and table styles. New here: the
+   two-column input grid, the validation-state colours, and the
+   variant-by-position matrix.
+   ========================================================================== */
+
+.mm-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+}
+
+/* Shared small helpers these pages assume exist. */
+.dna-faint { color: var(--ink-faint); }
+.dna-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.dna-notice--ok {
+  border-left-color: #2e7d32;
+  background: rgba(46, 125, 50, 0.07);
+}
+body.dark .dna-notice--ok {
+  border-left-color: #81c784;
+  background: rgba(129, 199, 132, 0.1);
+}
+
+/* Missing data must never read as a quiet zero, so it is marked wherever
+   it appears rather than only in the matrix. */
+.mm-missing {
+  color: #8a6d00;
+  font-weight: 600;
+}
+.mm-na {
+  color: var(--ink-faint);
+  font-style: italic;
+  cursor: help;
+  border-bottom: 1px dotted var(--line-strong);
+}
+.mm-err td { background: rgba(179, 38, 30, 0.05); }
+.mm-err td:nth-child(3) { color: #b3261e; font-weight: 600; }
+.mm-refrow td { background: var(--paper-sunken); font-weight: 600; }
+.mm-st-substituted td:nth-child(2) { color: #b3261e; font-weight: 600; }
+.mm-st-ambiguous td:nth-child(2) { color: #8a6d00; }
+.mm-st-unknown td:nth-child(2) { color: var(--ink-faint); }
+.mm-region {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 1px 2px 1px 0;
+  border-radius: 10px;
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+body.dark .mm-missing { color: #ffd54f; }
+body.dark .mm-err td:nth-child(3),
+body.dark .mm-st-substituted td:nth-child(2) { color: #ff8a80; }
+body.dark .mm-st-ambiguous td:nth-child(2) { color: #ffd54f; }
+
+/* The matrix is wide by nature; it scrolls rather than shrinking its cells
+   below a readable size. The variant column stays put while it does. */
+.mm-matrix-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.mm-matrix {
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+.mm-matrix th,
+.mm-matrix td {
+  border: 1px solid var(--line);
+  text-align: center;
+  padding: 3px 5px;
+  white-space: nowrap;
+}
+.mm-matrix thead th {
+  background: var(--paper-sunken);
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+.mm-matrix tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--paper-raised);
+  text-align: left;
+  font-weight: 500;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mm-pos {
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+}
+.mm-c-wt { color: var(--ink-faint); }
+.mm-c-sub {
+  background: rgba(179, 38, 30, 0.12);
+  color: #b3261e;
+  font-weight: 700;
+}
+.mm-c-amb {
+  background: rgba(138, 109, 0, 0.14);
+  color: #8a6d00;
+  font-weight: 600;
+}
+.mm-c-missing {
+  background: var(--paper-sunken);
+  color: var(--ink-faint);
+}
+body.dark .mm-c-sub { background: rgba(255, 138, 128, 0.16); color: #ff8a80; }
+body.dark .mm-c-amb { background: rgba(255, 213, 79, 0.16); color: #ffd54f; }
+
+.mm-key {
+  display: inline-block;
+  width: 20px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  margin-right: 3px;
+}
+
+@media (max-width: 680px) {
+  .mm-grid { grid-template-columns: 1fr; gap: 14px; }
+  .mm-matrix { font-size: 0.68rem; }
+  .mm-matrix tbody th { max-width: 110px; }
+}

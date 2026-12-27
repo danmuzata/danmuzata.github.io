@@ -52,5 +52,33 @@
       "Substitution and indel table against a declared reference",
       "Aligned FASTA, TSV coordinate map and JSON export"
     ]
+  },
+  "mutcheck": {
+    "url": "https://danmuzata.github.io/tools/mutcheck.html",
+    "file": "mutcheck.html",
+    "name": "MutCheck",
+    "title": "MutCheck \u2014 protein variant validation and comparison | Danny Muzata",
+    "desc": "A free in-browser tool that validates protein variant annotations against the reference they claim to describe, then compares observed variant sequences to it. Rejects out-of-range positions, reference mismatches, duplicates and conflicts with the reason for each. Reports substitutions, indels, a variant-by-position matrix and observed descriptor changes. Descriptive only, no effect prediction. Nothing is uploaded.",
+    "body": "body_mutcheck.py",
+    "scripts": [
+      "protein-analyzer.js",
+      "align-core.js",
+      "variant-core.js",
+      "mutcheck-ui.js"
+    ],
+    "features": [
+      "Validates one-letter and three-letter substitution notation",
+      "Rejects out-of-range positions with the reference length",
+      "Detects reference-residue mismatches",
+      "Detects duplicate and conflicting annotations",
+      "Direct comparison for equal-length variants",
+      "Alignment-based comparison for variants containing indels",
+      "Hamming distance only where it is defined",
+      "Per-position substitution counts",
+      "Variant-by-position matrix keeping missing data apart from wild type",
+      "User-defined region overlap flags",
+      "Observed molecular weight, pI and GRAVY changes",
+      "CSV and JSON export including the validation errors"
+    ]
   }
 }

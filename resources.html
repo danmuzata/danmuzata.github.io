@@ -74,7 +74,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
 
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=eef2ccd3">
+<link rel="stylesheet" href="assets/css/style.css?v=df0a8713">
 </head>
 
 <body>
@@ -403,6 +403,27 @@
         residue-by-residue coordinate map between the two, and a table of substitutions and
         indels against whichever sequence you declare the reference. Scores are checked
         against Biopython. Nothing is uploaded.
+      </p>
+    </div>
+  </a>
+
+  <a class="resource-feature" href="tools/mutcheck.html">
+    <div class="resource-feature-plate">
+      <img src="assets/images/logos/mutcheck-mark.svg" width="640" height="292" loading="lazy"
+           alt="A reference sequence above three variant rows, two accepted with a tick and one rejected with a cross">
+    </div>
+    <div class="resource-feature-body">
+      <span class="resource-feature-status">Live &middot; Runs in your browser</span>
+      <h2>MutCheck &mdash; Protein variant validation and comparison</h2>
+      <p>
+        Check a variant table against the reference it claims to describe. Paste a reference
+        protein and either your variant sequences or a list of substitutions like
+        <code>A3V;G7S</code>, and every annotation is validated before anything is computed:
+        the position must exist, the named reference residue must be the one actually there,
+        and no two entries may contradict each other. Whatever fails is listed with the reason.
+        Then it reports the observed substitutions, indels, a variant-by-position matrix that
+        keeps missing data apart from wild type, and the changes in weight, pI and hydropathy.
+        Descriptive only, and no effect prediction. Nothing is uploaded.
       </p>
     </div>
   </a>
