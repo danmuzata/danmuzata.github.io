@@ -904,6 +904,12 @@ footer {
 
 body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 
+/* Card height follows its content. It used to be pinned to a third of
+   the viewport, which suits a long quote and leaves a short one such as
+   "We are made of star stuff." stranded in a tall empty box. The padding
+   alone now sets the breathing room, so every card is as tall as it
+   needs to be and no taller. */
+
 /* The duration is per-card, not per-rail: one full cycle scrolls every
    visible card once, so it must scale with how many there are. At 69
    cards the old 130s gave each card under two seconds on screen, which
@@ -918,17 +924,16 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 
 .quotes-rail .quote-card {
   box-sizing: border-box;
-  min-height: calc((100vh - 54px) / 3);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 1.3rem 1.6rem;
+  padding: 1.7rem 1.6rem;
   border-bottom: 1px solid var(--line);
 }
 
 .quote-photo {
-  width: 72px;
-  height: 72px;
+  width: 144px;
+  height: 144px;
   border-radius: 999px;
   object-fit: cover;
   border: 1px solid var(--line-strong);
@@ -940,8 +945,15 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
   font-family: var(--font-display);
   font-style: italic;
   font-size: 0.94rem;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--ink);
+  /* Justified in a column this narrow only works with hyphenation; without
+     it a single long word opens a river of white across the card. The cite
+     below stays ragged-right on purpose: it is uppercase monospace with
+     letter-spacing, and justifying that stretches the gaps apart. */
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 
 .quote-card cite {
@@ -968,14 +980,14 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 @media (max-width: 1100px) {
   :root { --quotes-w: 190px; }
   .quotes-rail .quote-card { padding: 1rem 1.1rem; }
-  .quote-photo { width: 56px; height: 56px; }
+  .quote-photo { width: 112px; height: 112px; }
   .quote-card blockquote { font-size: 0.8rem; }
 }
 
 @media (max-width: 760px) {
   :root { --quotes-w: 124px; }
   .quotes-rail .quote-card { padding: 0.8rem 0.7rem; }
-  .quote-photo { width: 44px; height: 44px; margin-bottom: 0.5rem; }
+  .quote-photo { width: 88px; height: 88px; margin-bottom: 0.5rem; }
   .quote-card blockquote {
     font-size: 0.7rem;
     display: -webkit-box;
@@ -989,7 +1001,8 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 @media (max-width: 480px) {
   :root { --quotes-w: 74px; }
   .quotes-rail .quote-card { padding: 0.9rem 0.4rem 0.5rem; justify-content: flex-start; }
-  .quote-photo { margin-bottom: 0; }
+  /* the rail is only 74px wide here, so the portrait cannot double */
+  .quote-photo { width: 56px; height: 56px; margin-bottom: 0; }
   .quote-card blockquote, .quote-card cite { display: none; }
 }
 
@@ -1808,7 +1821,10 @@ nav.nav-open .mobile-menu-toggle span:nth-child(3) { transform: translateY(-4.5p
     flex-direction: row;
     width: max-content;
     height: auto;
-    animation: quotes-rail-left 70s linear infinite;
+    /* same rule as the vertical rail: one full cycle over every card, so
+       it scales with the card count. 70s was 3.7s a card at 19 cards; at
+       74 it would have been under a second. */
+    animation: quotes-rail-left 273s linear infinite;
   }
   .quotes-rail-track:active { animation-play-state: paused; }
 
@@ -1826,7 +1842,7 @@ nav.nav-open .mobile-menu-toggle span:nth-child(3) { transform: translateY(-4.5p
     padding: 0.65rem 0.9rem;
     justify-content: flex-start;
   }
-  .quotes-rail .quote-photo { width: 32px; height: 32px; margin-bottom: 0.35rem; }
+  .quotes-rail .quote-photo { width: 64px; height: 64px; margin-bottom: 0.35rem; }
   .quotes-rail .quote-card blockquote,
   .quotes-rail .quote-card cite {
     display: block;
