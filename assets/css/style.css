@@ -911,7 +911,7 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 .quotes-rail-track {
   display: flex;
   flex-direction: column;
-  animation: quotes-rail-up 472s linear infinite;
+  animation: quotes-rail-up 506s linear infinite;
 }
 
 .quotes-rail-track:hover { animation-play-state: paused; }
