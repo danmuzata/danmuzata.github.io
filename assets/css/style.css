@@ -917,7 +917,7 @@ body { padding-right: calc(var(--quotes-w) + var(--quotes-inset) + 8px); }
 .quotes-rail-track {
   display: flex;
   flex-direction: column;
-  animation: quotes-rail-up 506s linear infinite;
+  animation: quotes-rail-up 513s linear infinite;
 }
 
 .quotes-rail-track:hover { animation-play-state: paused; }
@@ -1824,7 +1824,7 @@ nav.nav-open .mobile-menu-toggle span:nth-child(3) { transform: translateY(-4.5p
     /* same rule as the vertical rail: one full cycle over every card, so
        it scales with the card count. 70s was 3.7s a card at 19 cards; at
        74 it would have been under a second. */
-    animation: quotes-rail-left 273s linear infinite;
+    animation: quotes-rail-left 277s linear infinite;
   }
   .quotes-rail-track:active { animation-play-state: paused; }
 
